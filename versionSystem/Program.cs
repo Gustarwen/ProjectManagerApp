@@ -33,7 +33,7 @@ class Program
             {
                 string[] fileName = {BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).Replace("-", "").ToLowerInvariant()};
                 if(!File.Exists(Path.Combine(target, fileName[0]))) File.Copy(file, Path.Combine(target, fileName[0]), true);
-                Console.WriteLine("I love this part of my program");
+                Console.WriteLine("File "+file+" was added.");
                
                 
             }
@@ -76,17 +76,38 @@ class Program
         }
         return sOutput.ToString();
     }
-    //just for subcommands
-    private static void CommandDictionary(string cmd)
-    {
 
-        List<string> args = cmd.Split(' ').ToList();
+    private static void ShowHelp()
+    {
+        Console.WriteLine("""
+                          This is Project Manager Version System
+                          Version 0.0.1
+                          Using:
+                            ./versionSystem <subCommand> [arguments]
+                            
+                            SubCommands:
+                                --init                                  Initialize space for Project Manager Version System - i recommend to call it as first command
+                                --add <path>                            Add files for version them. Just call it, when your project is in more directories.
+                                --commit <"message">                    Create commit with message you specify. Warning> message is then a name of commit.
+                                --recovery -a                           List of all commits made before.
+                                --recovery -r <"message"> <path>        Recovery commit with the specified message.
+                          Examples:
+                            versionSystem --init
+                            versionSystem --add .
+                            versionSystem --commit "first commit"
+                            versionSystem --recovery -r "first commit" .
+                          """);
+    }
+    //just for subcommands
+    private static void CommandDictionary(string []cmd)
+    {
+        string[] args = cmd;
         switch (args[0])
         {
-            case "--help": break;
+            case "--help": ShowHelp(); break;
             case "--version": break;
             case "--init": InitializeProject(); break;
-            case "--add":AddFiles(args); break;
+            case "--add":AddFiles(args.ToList()); break;
             case "--commit": CreateCommit(args.ToArray()); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             
@@ -173,12 +194,9 @@ class Program
     }
     static void Main(string[] args)
     {
-        Console.WriteLine("Welcome to version system. Write --help for seeing more;");
-        while (true)
-        {
-            string cmd = Console.ReadLine();
-            CommandDictionary(cmd);
-        }
+   
+            CommandDictionary(args);
+        
 
     }
 }
