@@ -91,8 +91,10 @@ class Program
                                 --commit <"message">                    Create commit with message you specify. Warning> message is then a name of commit.
                                 --recovery -a                           List of all commits made before.
                                 --recovery -r <"message"> <path>        Recovery commit with the specified message.
+                                --remove                                Remove before initialized files.
                           Examples:
                             versionSystem --init
+                            versionSystem --remove
                             versionSystem --add .
                             versionSystem --commit "first commit"
                             versionSystem --recovery -r "first commit" .
@@ -109,29 +111,44 @@ class Program
             case "--init": InitializeProject(); break;
             case "--add":AddFiles(args.ToList()); break;
             case "--commit": CreateCommit(args.ToArray()); break;
+            case "--remove":Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             
             default:Console.WriteLine("Unknown command " + args[0]); break;
         }
     }
 
+    private static void Remove()
+    {
+        if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS"))) return;
+        Directory.Delete(Path.Combine(ProjectRoot, ".PMVS"), true);
+    }
     private static void RecoverCommits(string[] args)
     {
         if (args == null) return;
         if (args.Length < 2) return;
         if (args[1] == "-a")
         {
+            if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits")))
+            {
+                return;}
             foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "commits")).ToList())
             {
+                
                 string[] Name = File.ReadAllLines(file);
+                if (Name.Length < 1) return;
+                
                 Console.WriteLine(Name[0]);
             }
         }
 
         if (args[1] == "-r")
         {
+            
             if(args.Length < 4) return;
+            Directory.Delete(args[3], true);
             string hashOfCommit = ByteArrayToString(SHA256.Create().ComputeHash( Encoding.UTF8.GetBytes(args[2])));
+          
             if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)))
             {
                 Console.WriteLine("This commit is not exists");
@@ -139,7 +156,7 @@ class Program
 
             List<string> indexOfObjects =
                 File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)).ToList();
-
+            
             foreach (string file in indexOfObjects)
             {
                 string[] DecodeFile = file.Split(':');
