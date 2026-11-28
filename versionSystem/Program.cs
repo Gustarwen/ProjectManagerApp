@@ -88,7 +88,50 @@ class Program
             case "--init": InitializeProject(); break;
             case "--add":AddFiles(args); break;
             case "--commit": CreateCommit(args.ToArray()); break;
+            case "--recovery": RecoverCommits(args.ToArray()); break;
+            
             default:Console.WriteLine("Unknown command " + args[0]); break;
+        }
+    }
+
+    private static void RecoverCommits(string[] args)
+    {
+        if (args == null) return;
+        if (args.Length < 2) return;
+        if (args[1] == "-a")
+        {
+            foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "commits")).ToList())
+            {
+                string[] Name = File.ReadAllLines(file);
+                Console.WriteLine(Name[0]);
+            }
+        }
+
+        if (args[1] == "-r")
+        {
+            if(args.Length < 4) return;
+            string hashOfCommit = ByteArrayToString(SHA256.Create().ComputeHash( Encoding.UTF8.GetBytes(args[2])));
+            if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)))
+            {
+                Console.WriteLine("This commit is not exists");
+            }
+
+            List<string> indexOfObjects =
+                File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)).ToList();
+
+            foreach (string file in indexOfObjects)
+            {
+                string[] DecodeFile = file.Split(':');
+                if(DecodeFile.Length<2)
+                {
+                    Console.WriteLine(file);
+                    continue;
+                }
+                if(!Directory.Exists(Path.GetDirectoryName(Path.Combine(args[3],DecodeFile[1]))))Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(args[3],DecodeFile[1])));
+                File.Copy(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0]), Path.Combine(args[3],DecodeFile[1]),true);
+
+            }
+
         }
     }
     //create commit with files
@@ -116,6 +159,7 @@ class Program
     {
         string message = args[1];
         List<string> list = new();
+        list.Add(message);
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
         foreach (var path in index)
         {
