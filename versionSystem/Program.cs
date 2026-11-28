@@ -145,7 +145,7 @@ class Program
             string hashOfFile = ByteArrayToString(  SHA256.Create().ComputeHash(File.ReadAllBytes(file)) ).ToLower();
             if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "objects", hashOfFile)))
             {
-                filesPaths.Add(hashOfFile+":"+Path.GetRelativePath(ProjectRoot,file));
+                filesPaths.Add(hashOfFile+":"+Path.GetRelativePath(path,file));
             }
         }
 
