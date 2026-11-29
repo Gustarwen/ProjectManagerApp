@@ -28,3 +28,11 @@ Run .exe file
 There will maybe pop a dialog with unknow developer message. Click on something like “More Options” and then “Run Anyway”.
 In some cases, it will want to install or update dot net. Just click to download and istall it.
 
+**Version System**
+For installing version System just install release named VersionSystem 0.0.1
+Then install it.
+Then go to the folder where you installed it.
+Then click right on mouse.
+Click on option "Open in terminal".
+Write "./versionSystem.exe --help" and it will give you small tutorial.
+
