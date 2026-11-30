@@ -10,13 +10,11 @@ class Program
     private static void Diff(string[] args)
     {
         if (args.Length < 3) return;
-        Console.WriteLine(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))));
-        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) &&
+       if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
             !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
        string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
        string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
-       Console.WriteLine(commit1);
-       Console.WriteLine(commit2);
+
        Dictionary<string, string> first  = new Dictionary<string, string>();
        Dictionary<string, string> second  = new Dictionary<string, string>();
        foreach (string file in commit1)
