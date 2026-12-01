@@ -7,13 +7,102 @@ namespace versionSystem;
 
 class Program
 {
-    /*
-     * nodes contains
-     * commits
-     *
-     * commits contains
-     * object link and path
-     */
+    private static string thisLCS(string a, string b)
+    {
+        //matrix 
+        /*
+         *
+         *  [x][y]
+         */
+        if (a.Length == 0 || b.Length == 0) return "";
+        int[,] matrix = new int[a.Length + 1, b.Length + 1];
+        string final = "";
+        for (int x = 0; x < a.Length + 1; x++)
+        {
+            for (int y = 0; y < b.Length + 1; y++)
+            {
+                matrix[x, y] = 0;
+            }
+        }
+
+        //initialize the matrix
+        for (int y = 1; y < b.Length + 1; y++)
+        {
+
+            for (int x = 1; x < a.Length + 1; x++)
+            {
+                {
+                    matrix[x, y] =Math.Max(matrix[x-1,y],matrix[x,y-1]);
+                    if (a[x-1] == b[y-1])
+                    {
+                        matrix[x, y]=matrix[x-1,y-1]+1;
+                       
+                    }
+                  
+
+                    
+
+
+                }
+               
+            }
+
+        
+
+
+
+            //the algorythm
+
+
+          
+
+        }
+
+        int x2 = a.Length;
+        int y2 = b.Length;
+
+        while (x2 != 0 && y2 != 0)
+        {
+            if (a[x2-1] == b[y2-1])
+            {
+                final += a[x2-1];
+                x2--;
+                y2--;
+                
+            }
+            else
+            {
+                if (matrix[x2 - 1, y2] > matrix[x2, y2 - 1])
+                {
+                    x2--;
+                    continue;
+                }
+
+                y2--;
+                
+            }
+
+           
+        }
+        string final2 = "";
+        for (int i = final.Length-1;i>-1; i--)
+        {
+            final2 += final[i];
+        }
+
+        
+        
+        return final2;
+    }
+
+
+/*
+ * nodes contains
+ * commits
+ *
+ * commits contains
+ * object link and path
+ */
     private static void CreateNode(string[]args)
     {
         if (args.Length < 2)
@@ -285,7 +374,9 @@ class Program
     }
     static void Main(string[] args)
     {
-   
+        string S1 = "DAJFJALKJKFJKLADJFJIOEJIOAJOFALKNNVJOJHAOOAIEJf";
+        string S2 = "DIJAJKLKCJUOHZOIJKVNAJIOJKLDN:OIAEJIOJFOIJADFLKJAJFKLEJAOIJIOJFOI";
+        Console.WriteLine(thisLCS(S1, S2));
             CommandDictionary(args);
         
 
