@@ -7,16 +7,16 @@ namespace versionSystem;
 
 class Program
 {
-    private static string thisLCS(string a, string b)
+    private static List<string> thisLCS(string[] a, string[] b)
     {
         //matrix 
         /*
          *
          *  [x][y]
          */
-        if (a.Length == 0 || b.Length == 0) return "";
+        if (a.Length == 0 || b.Length == 0) return new();
         int[,] matrix = new int[a.Length + 1, b.Length + 1];
-        string final = "";
+        List<string> final = new();
         for (int x = 0; x < a.Length + 1; x++)
         {
             for (int y = 0; y < b.Length + 1; y++)
@@ -65,7 +65,7 @@ class Program
         {
             if (a[x2-1] == b[y2-1])
             {
-                final += a[x2-1];
+                final.Add(a[x2-1]);
                 x2--;
                 y2--;
                 
@@ -84,10 +84,10 @@ class Program
 
            
         }
-        string final2 = "";
-        for (int i = final.Length-1;i>-1; i--)
+        List<string> final2 = new();
+        for (int i = final.Count-1;i>-1; i--)
         {
-            final2 += final[i];
+            final2.Add(final[i]);
         }
 
         
@@ -374,9 +374,9 @@ class Program
     }
     static void Main(string[] args)
     {
-        string S1 = "DAJFJALKJKFJKLADJFJIOEJIOAJOFALKNNVJOJHAOOAIEJf";
-        string S2 = "DIJAJKLKCJUOHZOIJKVNAJIOJKLDN:OIAEJIOJFOIJADFLKJAJFKLEJAOIJIOJFOI";
-        Console.WriteLine(thisLCS(S1, S2));
+   
+      
+    
             CommandDictionary(args);
         
 
