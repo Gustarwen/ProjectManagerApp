@@ -1,5 +1,6 @@
 ﻿using System.Security;
 using System;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 namespace versionSystem;
@@ -252,6 +253,8 @@ class Program
                                 --commit <"message">                    Create commit with message you specify. Warning> message is then a name of commit.
                                 --recovery -a                           List of all commits made before.
                                 --recovery -r <"message"> <path>        Recovery commit with the specified message.
+                                --recovery -f <oldFile> <diff File> <recovery File> it will apply changes to old file from diff file
+                                --diff <old file> <new file> <path>
                                 --remove                                Remove before initialized files.
                           Examples:
                             versionSystem --init
@@ -268,7 +271,7 @@ class Program
         switch (args[0])
         {
             case "--help": ShowHelp(); break;
-            case "--diff":Diff(args); break;
+            case "--diff":CreateDiffFile(args); break;
             case "--version": break;
             case "--init": InitializeProject(); break;
             case "--add":AddFiles(args.ToList()); break;
@@ -276,6 +279,7 @@ class Program
             case "--remove":Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             case "--node": CreateNode(args); break;
+           
             
             default:Console.WriteLine("Unknown command " + args[0]); break;
         }
@@ -334,6 +338,12 @@ class Program
             }
 
         }
+
+        if (args[1] == "-f")
+        {
+            if(args.Length < 4) return;
+            RecoveryFile(args);
+        }
     }
     //create commit with files
     private static void CommitsFindFiles(string pathOrigin,string path,List<string> filesPaths)
@@ -372,13 +382,115 @@ class Program
         Console.WriteLine(list.Count);
 
     }
+
+    private static void CreateDiffFile(string[] args)
+    {
+        if (args.Length < 4) return ;
+        if (File.Exists(args[1]) && File.Exists(args[2]))
+        {
+            List<string> oldFile = File.ReadAllLines(args[1]).ToList();
+            List<string> newFile = File.ReadAllLines(args[2]).ToList();
+            List<string> notChanges = thisLCS(oldFile.ToArray(), newFile.ToArray());
+            List<string> complete = new();
+            int newPos = 0;
+            int oldPos = 0;
+            while (oldPos != oldFile.Count && newPos != newFile.Count)
+            {
+                while (!notChanges.Contains(oldFile[oldPos]))
+                {
+                    complete.Add(oldPos+"-" + oldFile[oldPos]);
+                    oldPos++;
+                }
+
+                while (!notChanges.Contains(newFile[newPos]))
+                {
+                    complete.Add(oldPos+"+" + oldFile[newPos]);
+                    newPos++;
+                }
+
+                if (oldPos < oldFile.Count && newPos < newFile.Count)
+                {
+                    newPos++;
+                    oldPos++;
+
+                }
+
+            }
+            File.WriteAllLines(args[3], complete);
+
+          
+        }
+
+   
+
+
+    }
+
+    private static (int,char,string) NumberFromLine(string line)
+    {
+        int lineInt;
+        string lineIntText = "";
+        string content="";
+        char action =' ';
+        bool intLoaded = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            if(line[i] == '+'||line[i] == '-')
+            {
+                action = line[i]; intLoaded=true;}
+            if(!intLoaded){lineIntText+=line[i];}
+
+            if (intLoaded) content+=line[i];
+        }
+
+        return (int.Parse(lineIntText), action, content);
+
+    }
+    private static void RecoveryFile(string[] args)
+    {
+        if (args.Length < 5) return;
+        if (File.Exists(args[2]) && File.Exists(args[3]))
+        {
+            List<string> recoveryFile = File.ReadAllLines(args[2]).ToList();
+            List<string> oldFile = File.ReadAllLines(args[3]).ToList();
+            List<string> newFile = new();
+            string line;
+
+            int x = 0;
+            int r = 0;
+            while (x < oldFile.Count)
+            {
+                int lineId;
+                char action;
+                string content;
+                if (r == recoveryFile.Count - 1) lineId = oldFile.Count - 1;
+                (lineId, action, content) = NumberFromLine(recoveryFile[r]);
+                while (x != lineId &&x<lineId)
+                {
+                    newFile.Add(oldFile[x]);
+                    x++;
+                   
+                }
+
+                if (action == '-') continue;
+                if (action == '+') newFile.Add(content);
+                x++;
+                
+
+
+
+
+            }
+            File.WriteAllLines(args[4], newFile);
+    }
+
+        }
+        
+    
     static void Main(string[] args)
     {
-   
-      
-    
             CommandDictionary(args);
-        
-
+            
+            
     }
 }
