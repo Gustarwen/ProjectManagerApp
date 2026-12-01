@@ -3,6 +3,8 @@ using System;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Xml;
+
 namespace versionSystem;
 
 
@@ -342,7 +344,8 @@ class Program
         if (args[1] == "-f")
         {
             if(args.Length < 4) return;
-            RecoveryFile(args);
+            string[] newArgs = { args[2], args[3], args[4] };
+            RecoveryFile(newArgs);
         }
     }
     //create commit with files
@@ -398,13 +401,13 @@ class Program
             {
                 while (!notChanges.Contains(oldFile[oldPos]))
                 {
-                    complete.Add(oldPos+"-" + oldFile[oldPos]);
+                    complete.Add(oldPos+":-:" + oldFile[oldPos]);
                     oldPos++;
                 }
 
                 while (!notChanges.Contains(newFile[newPos]))
                 {
-                    complete.Add(oldPos+"+" + oldFile[newPos]);
+                    complete.Add(oldPos+":+:" + oldFile[newPos]);
                     newPos++;
                 }
 
@@ -448,43 +451,53 @@ class Program
     }
     private static void RecoveryFile(string[] args)
     {
-        if (args.Length < 5) return;
-        if (File.Exists(args[2]) && File.Exists(args[3]))
-        {
-            List<string> recoveryFile = File.ReadAllLines(args[2]).ToList();
-            List<string> oldFile = File.ReadAllLines(args[3]).ToList();
-            List<string> newFile = new();
-            string line;
+      string[] oldFile = File.ReadAllLines(args[0]);
+      string[] recoveryFile = File.ReadAllLines(args[1]);
+      List<string> newFile = new();
+      int nextLine = 0;
+      int actuall = 0;
+      char action = ' ';
+   
+      
+      if(recoveryFile.Length==0){ File.WriteAllLines(args[2], oldFile);
+          return;
+      }
+      for (int i = 0; i < recoveryFile.Length; i++)
+      {
+          string content = "";
+       string[] line  = recoveryFile[i].Split(':');
+         nextLine = int.Parse(line[0]);
+         Console.WriteLine(nextLine);
+          action = line[1][0];
+          for (int j = 2; j < line.Length; j++)
+          {
+              content+=line[j];
+          }
 
-            int x = 0;
-            int r = 0;
-            while (x < oldFile.Count)
-            {
-                int lineId;
-                char action;
-                string content;
-                if (r == recoveryFile.Count - 1) lineId = oldFile.Count - 1;
-                (lineId, action, content) = NumberFromLine(recoveryFile[r]);
-                while (x != lineId &&x<lineId)
-                {
-                    newFile.Add(oldFile[x]);
-                    x++;
-                   
-                }
+          while (actuall != nextLine&& actuall<oldFile.Length)
+          {
+              newFile.Add(oldFile[actuall]);
+              actuall++;
+              
+          }
 
-                if (action == '-') continue;
-                if (action == '+') newFile.Add(content);
-                x++;
-                
+          if (action == '-' && actuall == nextLine)
+          {
+              actuall++;}
 
+          if (action == '+' && actuall == nextLine)
+          {
 
+              newFile.Add(content);
+          }
+      }
+      File.WriteAllLines(args[2], newFile);
+      
+           
 
 
-            }
-            File.WriteAllLines(args[4], newFile);
     }
 
-        }
         
     
     static void Main(string[] args)
