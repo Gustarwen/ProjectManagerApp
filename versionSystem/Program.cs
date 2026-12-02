@@ -285,6 +285,7 @@ class Program
         if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS"))) return;
         Directory.Delete(Path.Combine(ProjectRoot, ".PMVS"), true);
     }
+    
     private static void RecoverCommits(string[] args)
     {
         if (args == null) return;
@@ -362,14 +363,19 @@ class Program
         }
  
     }
+    
     private static void CreateCommit(string [] args)
     {
         string message = args[1];
         
         List<string> list = new();
+        
         list.Add(message);
+        
         list.Add(DateTime.Now.ToFileTimeUtc().ToString());
+        
         list.Add("Hash of previous commit");
+        
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
         foreach (var path in index)
         {
@@ -428,7 +434,7 @@ class Program
 
     }
     
-    private static void RecoveryFile(string[] args)
+    private static List<string> RecoveryFile(string[] args)
     {
       string[] oldFile = File.ReadAllLines(args[0]);
       string[] recoveryFile = File.ReadAllLines(args[1]);
@@ -439,7 +445,7 @@ class Program
    
       
       if(recoveryFile.Length==0){ File.WriteAllLines(args[2], oldFile);
-          return;
+          return new();
       }
       for (int i = 0; i < recoveryFile.Length; i++)
       {
@@ -475,14 +481,11 @@ class Program
       {
         newFile.Add(oldFile[i]);   
       }
-      File.WriteAllLines(args[2], newFile);
-      
-           
 
+
+      return newFile;
 
     }
-
-        
     
     static void Main(string[] args)
     {
