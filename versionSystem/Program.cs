@@ -1,13 +1,6 @@
-﻿using System.Security;
-using System;
-using System.Net;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
-using System.Xml;
-
-namespace versionSystem;
-
-
+namespace versionSystem; 
 class Program
 {
     private static List<string> thisLCS(string[] a, string[] b)
@@ -100,7 +93,7 @@ class Program
 
 
 /*
- * nodes contains
+ * commits contains
  * commits
  *
  * commits contains
@@ -112,8 +105,8 @@ class Program
         {
             return;
         }
-        Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-        if(File.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
+        Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+        if(File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
             //here will be recovery
         }
@@ -122,7 +115,7 @@ class Program
             try
             {
                 
-                Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+                Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
             }
             catch (Exception e)
             {
@@ -135,10 +128,10 @@ class Program
     private static void Diff(string[] args)
     {
         if (args.Length < 3) return;
-       if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
-            !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
-       string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-       string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
+       if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
+            !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
+       string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+       string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
 
        Dictionary<string, string> first  = new Dictionary<string, string>();
        Dictionary<string, string> second  = new Dictionary<string, string>();
@@ -181,7 +174,7 @@ class Program
 
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS","objects"));
-            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","index"),"");
           Console.WriteLine(Path.GetFullPath(ProjectRoot));
         
@@ -298,10 +291,10 @@ class Program
         if (args.Length < 2) return;
         if (args[1] == "-a")
         {
-            if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS","nodes")))
+            if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS","commits")))
             {
                 return;}
-            foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "nodes")).ToList())
+            foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "commits")).ToList())
             {
                 
                 string[] Name = File.ReadAllLines(file);
@@ -318,13 +311,13 @@ class Program
             Directory.Delete(args[3], true);
             string hashOfCommit = ByteArrayToString(SHA256.Create().ComputeHash( Encoding.UTF8.GetBytes(args[2])));
           
-            if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes", hashOfCommit)))
+            if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)))
             {
                 Console.WriteLine("This commit is not exists");
             }
 
             List<string> indexOfObjects =
-                File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", hashOfCommit)).ToList();
+                File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)).ToList();
             
             foreach (string file in indexOfObjects)
             {
@@ -372,15 +365,18 @@ class Program
     private static void CreateCommit(string [] args)
     {
         string message = args[1];
+        
         List<string> list = new();
         list.Add(message);
+        list.Add(DateTime.Now.ToFileTimeUtc().ToString());
+        list.Add("Hash of previous commit");
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
         foreach (var path in index)
         {
             CommitsFindFiles(path,path, list);
         }
        
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
+        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
         
         Console.WriteLine(list.Count);
 
@@ -395,20 +391,23 @@ class Program
             List<string> newFile = File.ReadAllLines(args[2]).ToList();
             List<string> notChanges = thisLCS(oldFile.ToArray(), newFile.ToArray());
             List<string> complete = new();
+            complete.Add(ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(args[1]))));
             int newPos = 0;
             int oldPos = 0;
-            while (oldPos != oldFile.Count && newPos != newFile.Count)
+            while (oldPos < oldFile.Count && newPos < newFile.Count)
             {
                 while (!notChanges.Contains(oldFile[oldPos]))
                 {
                     complete.Add(oldPos+":-:" + oldFile[oldPos]);
                     oldPos++;
+                    if (oldPos >= oldFile.Count) break;
                 }
 
                 while (!notChanges.Contains(newFile[newPos]))
                 {
-                    complete.Add(oldPos+":+:" + oldFile[newPos]);
+                    complete.Add(oldPos+":+:" + newFile[newPos]);
                     newPos++;
+                    if (newPos >= newFile.Count) break;
                 }
 
                 if (oldPos < oldFile.Count && newPos < newFile.Count)
@@ -428,27 +427,7 @@ class Program
 
 
     }
-
-    private static (int,char,string) NumberFromLine(string line)
-    {
-        int lineInt;
-        string lineIntText = "";
-        string content="";
-        char action =' ';
-        bool intLoaded = false;
-        for (int i = 0; i < line.Length; i++)
-        {
-            if(line[i] == '+'||line[i] == '-')
-            {
-                action = line[i]; intLoaded=true;}
-            if(!intLoaded){lineIntText+=line[i];}
-
-            if (intLoaded) content+=line[i];
-        }
-
-        return (int.Parse(lineIntText), action, content);
-
-    }
+    
     private static void RecoveryFile(string[] args)
     {
       string[] oldFile = File.ReadAllLines(args[0]);
@@ -491,6 +470,11 @@ class Program
               newFile.Add(content);
           }
       }
+
+      for (int i = actuall; i < oldFile.Length; i++)
+      {
+        newFile.Add(oldFile[i]);   
+      }
       File.WriteAllLines(args[2], newFile);
       
            
@@ -503,7 +487,5 @@ class Program
     static void Main(string[] args)
     {
             CommandDictionary(args);
-            
-            
     }
 }
