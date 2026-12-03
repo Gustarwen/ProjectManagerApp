@@ -1,6 +1,8 @@
-﻿using System.Security.Cryptography;
+﻿using System.Net;
+using System.Security.Cryptography;
 using System.Text;
-namespace versionSystem; 
+namespace versionSystem;
+
 class Program
 {
     private static List<string> thisLCS(string[] a, string[] b)
@@ -28,29 +30,29 @@ class Program
             for (int x = 1; x < a.Length + 1; x++)
             {
                 {
-                    matrix[x, y] =Math.Max(matrix[x-1,y],matrix[x,y-1]);
-                    if (a[x-1] == b[y-1])
+                    matrix[x, y] = Math.Max(matrix[x - 1, y], matrix[x, y - 1]);
+                    if (a[x - 1] == b[y - 1])
                     {
-                        matrix[x, y]=matrix[x-1,y-1]+1;
-                       
-                    }
-                  
+                        matrix[x, y] = matrix[x - 1, y - 1] + 1;
 
-                    
+                    }
+
+
+
 
 
                 }
-               
+
             }
 
-        
+
 
 
 
             //the algorythm
 
 
-          
+
 
         }
 
@@ -59,12 +61,12 @@ class Program
 
         while (x2 != 0 && y2 != 0)
         {
-            if (a[x2-1] == b[y2-1])
+            if (a[x2 - 1] == b[y2 - 1])
             {
-                final.Add(a[x2-1]);
+                final.Add(a[x2 - 1]);
                 x2--;
                 y2--;
-                
+
             }
             else
             {
@@ -75,19 +77,20 @@ class Program
                 }
 
                 y2--;
-                
+
             }
 
-           
+
         }
+
         List<string> final2 = new();
-        for (int i = final.Count-1;i>-1; i--)
+        for (int i = final.Count - 1; i > -1; i--)
         {
             final2.Add(final[i]);
         }
 
-        
-        
+
+
         return final2;
     }
 
@@ -99,14 +102,17 @@ class Program
  * commits contains
  * object link and path
  */
-    private static void CreateNode(string[]args)
+    private static void CreateNode(string[] args)
     {
         if (args.Length < 2)
         {
             return;
         }
-        Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-        if(File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
+
+        Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "commits",
+            ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+        if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
+                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
             //here will be recovery
         }
@@ -114,8 +120,9 @@ class Program
         {
             try
             {
-                
-                Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+
+                Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits",
+                    ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
             }
             catch (Exception e)
             {
@@ -125,62 +132,77 @@ class Program
             Console.WriteLine("Node created");
         }
     }
+
     private static void Diff(string[] args)
     {
         if (args.Length < 3) return;
-       if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
-            !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
-       string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-       string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
+        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
+                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
+            !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
+                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
+        string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",
+            ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+        string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",
+            ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
 
-       Dictionary<string, string> first  = new Dictionary<string, string>();
-       Dictionary<string, string> second  = new Dictionary<string, string>();
-       
-       foreach (string file in commit1)
-       {
-     
-          string[] th = file.Split(':');
-          if (th.Length < 2) continue;
-          first.Add(th[1], th[0]);
-       }
-       foreach (string file in commit2)
-       {
-           string[] th = file.Split(':');
-           if (th.Length < 2) continue;
-           second.Add(th[1], th[0]);
-           
-          if(!first.ContainsKey(th[1])){Console.WriteLine("- "+th[1]);}
-           
-       }
-       foreach (string file in commit1)
-       {
-           string[] th = file.Split(':');
-           if(th.Length < 2) continue;
-           
-           if(!first.ContainsKey(th[1])){Console.WriteLine("+ "+th[1]);}
-           
-       }
+        Dictionary<string, string> first = new Dictionary<string, string>();
+        Dictionary<string, string> second = new Dictionary<string, string>();
 
- 
-       
+        foreach (string file in commit1)
+        {
+
+            string[] th = file.Split(':');
+            if (th.Length < 2) continue;
+            first.Add(th[1], th[0]);
+        }
+
+        foreach (string file in commit2)
+        {
+            string[] th = file.Split(':');
+            if (th.Length < 2) continue;
+            second.Add(th[1], th[0]);
+
+            if (!first.ContainsKey(th[1]))
+            {
+                Console.WriteLine("- " + th[1]);
+            }
+
+        }
+
+        foreach (string file in commit1)
+        {
+            string[] th = file.Split(':');
+            if (th.Length < 2) continue;
+
+            if (!first.ContainsKey(th[1]))
+            {
+                Console.WriteLine("+ " + th[1]);
+            }
+
+        }
+
+
+
     }
+
     private static string ProjectRoot => Directory.GetCurrentDirectory();
-    
+
     //--init create a directory for saving versions and files
     private static void InitializeProject()
     {
-   
 
 
-            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
-            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS","objects"));
-            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
-            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes"),"");
-            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","index"),"");
-          Console.WriteLine(Path.GetFullPath(ProjectRoot));
-        
-        
+
+        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
+        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "objects"));
+        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
+        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
+        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
+        Console.WriteLine(Path.GetFullPath(ProjectRoot));
+
+
     }
+
     //using by --add for recursively copying files
     private static void CopyDirectory(string source, string target)
     {
@@ -188,11 +210,16 @@ class Program
         {
             try
             {
-                string[] fileName = {BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).Replace("-", "").ToLowerInvariant()};
-                if(!File.Exists(Path.Combine(target, "o"+fileName[0]))) File.Copy(file, Path.Combine(target, "o"+fileName[0]), true);
-                Console.WriteLine("File "+file+" was added.");
-               
-                
+                string[] fileName =
+                {
+                    BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).Replace("-", "")
+                        .ToLowerInvariant()
+                };
+                if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
+                    File.Copy(file, Path.Combine(target, "o" + fileName[0]), true);
+                Console.WriteLine("File " + file + " was added.");
+
+
             }
             catch (Exception e)
             {
@@ -202,36 +229,37 @@ class Program
 
         foreach (string dir in Directory.GetDirectories(source))
         {
-            
-            if(Path.GetFileName(dir)==".PMVS")continue;
-            Directory.CreateDirectory(Path.Combine(target,Path.GetFileName(dir)));
+
+            if (Path.GetFileName(dir) == ".PMVS") continue;
+            Directory.CreateDirectory(Path.Combine(target, Path.GetFileName(dir)));
             CopyDirectory(dir, Path.Combine(target, Path.GetFileName(dir)));
             Console.WriteLine($"added {Path.GetFileName(dir)}");
         }
     }
-    
+
     //--add for add files to objects if there is nothing like this
     private static void AddFiles(List<string> path)
     {
         if (path.Count < 2) return;
-        if (path == null||path[1].Length==0) return;
-        
-        List<string>indexRecords = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
+        if (path == null || path[1].Length == 0) return;
 
-        if(indexRecords.Contains(Path.GetFullPath(path[1])))return;
+        List<string> indexRecords = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "index")).ToList();
+
+        if (indexRecords.Contains(Path.GetFullPath(path[1]))) return;
         indexRecords.Add(Path.GetFullPath(path[1]));
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","index"),indexRecords.ToArray());
-        CopyDirectory(path[1],Path.Combine(ProjectRoot,".PMVS","objects"));
+        File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "index"), indexRecords.ToArray());
+        CopyDirectory(path[1], Path.Combine(ProjectRoot, ".PMVS", "objects"));
     }
-    
+
     static string ByteArrayToString(byte[] arrInput)
     {
         int i;
         StringBuilder sOutput = new StringBuilder(arrInput.Length);
-        for (i=0;i < arrInput.Length; i++)
+        for (i = 0; i < arrInput.Length; i++)
         {
             sOutput.Append(arrInput[i].ToString("X2"));
         }
+
         return sOutput.ToString();
     }
 
@@ -261,24 +289,27 @@ class Program
                             versionSystem --recovery -r "first commit" .
                           """);
     }
+
     //just for subcommands
-    private static void CommandDictionary(string []cmd)
+    private static void CommandDictionary(string[] cmd)
     {
         string[] args = cmd;
         switch (args[0])
         {
             case "--help": ShowHelp(); break;
-            case "--diff":CreateDiffFile(args); break;
+            case "--diff":
+                CreateDiffFile(args[1], File.ReadAllLines(args[2]).ToList(),
+                    File.ReadAllLines(args[3]).ToList()); break;
             case "--version": break;
             case "--init": InitializeProject(); break;
-            case "--add":AddFiles(args.ToList()); break;
-            case "--commit": CreateCommit(args.ToArray()); break;
-            case "--remove":Remove(); break;
+            case "--add": AddFiles(args.ToList()); break;
+            case "--commit": CreateCommit(args.ToArray(), "super"); break;
+            case "--remove": Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             case "--node": CreateNode(args); break;
-           
-            
-            default:Console.WriteLine("Unknown command " + args[0]); break;
+
+
+            default: Console.WriteLine("Unknown command " + args[0]); break;
         }
     }
 
@@ -287,33 +318,35 @@ class Program
         if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS"))) return;
         Directory.Delete(Path.Combine(ProjectRoot, ".PMVS"), true);
     }
-    
+
     private static void RecoverCommits(string[] args)
     {
         if (args == null) return;
         if (args.Length < 2) return;
         if (args[1] == "-a")
         {
-            if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS","commits")))
+            if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits")))
             {
-                return;}
+                return;
+            }
+
             foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "commits")).ToList())
             {
-                
+
                 string[] Name = File.ReadAllLines(file);
                 if (Name.Length < 1) return;
-                
+
                 Console.WriteLine(Name[0]);
             }
         }
 
         if (args[1] == "-r")
         {
-            
-            if(args.Length < 4) return;
+
+            if (args.Length < 4) return;
             Directory.Delete(args[3], true);
-            string hashOfCommit = ByteArrayToString(SHA256.Create().ComputeHash( Encoding.UTF8.GetBytes(args[2])));
-          
+            string hashOfCommit = ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])));
+
             if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)))
             {
                 Console.WriteLine("This commit is not exists");
@@ -321,17 +354,20 @@ class Program
 
             List<string> indexOfObjects =
                 File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)).ToList();
-            
+
             foreach (string file in indexOfObjects)
             {
                 string[] DecodeFile = file.Split(':');
-                if(DecodeFile.Length<2)
+                if (DecodeFile.Length < 2)
                 {
                     Console.WriteLine(file);
                     continue;
                 }
-                if(!Directory.Exists(Path.GetDirectoryName(Path.Combine(args[3],DecodeFile[1]))))Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(args[3],DecodeFile[1])));
-                File.Copy(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0]), Path.Combine(args[3],DecodeFile[1]),true);
+
+                if (!Directory.Exists(Path.GetDirectoryName(Path.Combine(args[3], DecodeFile[1]))))
+                    Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(args[3], DecodeFile[1])));
+                File.Copy(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0]),
+                    Path.Combine(args[3], DecodeFile[1]), true);
 
             }
 
@@ -339,53 +375,73 @@ class Program
 
         if (args[1] == "-f")
         {
-            if(args.Length < 4) return;
+            if (args.Length < 4) return;
             string[] newArgs = { args[2], args[3], args[4] };
-            RecoveryFile(newArgs);
+            RecoveryFile(File.ReadAllLines(args[2]).ToList(), File.ReadAllLines(args[3]).ToList());
         }
     }
+
     //create commit with files
-    private static void CommitsFindFiles(string pathOrigin,string path,List<string> filesPaths)
+    private static void CommitsFindFiles(string[] files, string pathOrigin, string path, List<string> filesPaths)
     {
         if (Path.GetFullPath(path) == Path.GetFullPath(Path.Combine(ProjectRoot, ".PMVS"))) return;
-        List<string> index = Directory.GetFiles(Path.Combine(ProjectRoot,".PMVS","objects")).ToList();
+        List<string> index = Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "objects")).ToList();
         foreach (string file in Directory.GetFiles(path))
         {
-            
-            string hashOfFile = ByteArrayToString(  SHA256.Create().ComputeHash(File.ReadAllBytes(file)) ).ToLower();
-            if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "objects", hashOfFile)))
+
+            string hashOfFile = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
+            if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + hashOfFile)))
             {
-                filesPaths.Add(hashOfFile+":"+Path.GetRelativePath(pathOrigin,file));
+                filesPaths.Add(hashOfFile + ":" + Path.GetRelativePath(pathOrigin, file));
+                Console.WriteLine(hashOfFile);
             }
+
         }
 
         foreach (string directory in Directory.GetDirectories(path))
         {
-            CommitsFindFiles(pathOrigin,directory, filesPaths);
+            CommitsFindFiles(files, pathOrigin, directory, filesPaths);
+
         }
- 
-    }
+
+        ;
+    
+
+}
 
     private static void JoinCommits()
     {
         
     }
     
-    private static void CreateCommit(string [] args)
+    private static void CreateCommit(string [] args,string commitBefore)
+    
     {
         string message = args[1];
         
         List<string> list = new();
+        list.Add(commitBefore);
         
         list.Add(message);
         
-        list.Add(DateTime.Now.ToFileTimeUtc().ToString());
         
         
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
-        foreach (var path in index)
+        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", commitBefore))) return;
+        foreach (string line in File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitBefore)).Skip(2))
         {
-            CommitsFindFiles(path,path, list);
+            string[] info = line.Split(':');
+            string newHash = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(info[1]))).ToLower();
+            if (newHash==info[0].Substring(1))
+            {
+                list.Add("o"+info[0]+":"+info[1]);
+            }
+            else
+            {
+                File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "d" + newHash), CreateDiffFile(info[0],BackTraceFile(info[1]),File.ReadAllLines(info[1]).ToList()));
+                list.Add("d"+newHash+":"+info[1]);
+            }
+            
         }
 
         message += DateTime.Now;
@@ -396,16 +452,23 @@ class Program
 
     }
 
-    private static void CreateDiffFile(string[] args)
+    private static List<string> BackTraceFile(string deltaFileName)
     {
-        if (args.Length < 4) return ;
-        if (File.Exists(args[1]) && File.Exists(args[2]))
-        {
-            List<string> oldFile = File.ReadAllLines(args[1]).ToList();
-            List<string> newFile = File.ReadAllLines(args[2]).ToList();
+        if(deltaFileName[0]=='o'){return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();}
+        
+        List<string> deltaFile = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();
+       List<string> nextFile = BackTraceFile(deltaFile[0]);
+       return RecoveryFile(nextFile, deltaFile);
+
+
+    }
+    private static List<string> CreateDiffFile(string fileName,List<string> oldFile,List<string>newFile)
+    {
+     
+         
             List<string> notChanges = thisLCS(oldFile.ToArray(), newFile.ToArray());
             List<string> complete = new();
-            complete.Add(ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(args[1]))));
+            complete.Add(fileName);
             int newPos = 0;
             int oldPos = 0;
             while (oldPos < oldFile.Count && newPos < newFile.Count)
@@ -432,30 +495,30 @@ class Program
                 }
 
             }
-            File.WriteAllLines(args[3], complete);
 
-          
-        }
+            return complete;
 
-   
+
+
+
 
 
     }
     
-    private static List<string> RecoveryFile(string[] args)
+    private static List<string> RecoveryFile(List<string>oldFile,List<string>recoveryFile)
     {
-      string[] oldFile = File.ReadAllLines(args[0]);
-      string[] recoveryFile = File.ReadAllLines(args[1]);
+
+      
       List<string> newFile = new();
       int nextLine = 0;
       int actuall = 0;
       char action = ' ';
    
       
-      if(recoveryFile.Length==0){ File.WriteAllLines(args[2], oldFile);
+      if(recoveryFile.Count==0){
           return new();
       }
-      for (int i = 0; i < recoveryFile.Length; i++)
+      for (int i = 1; i < recoveryFile.Count; i++)
       {
           string content = "";
        string[] line  = recoveryFile[i].Split(':');
@@ -467,7 +530,7 @@ class Program
               content+=line[j];
           }
 
-          while (actuall != nextLine&& actuall<oldFile.Length)
+          while (actuall != nextLine&& actuall<oldFile.Count)
           {
               newFile.Add(oldFile[actuall]);
               actuall++;
@@ -485,12 +548,10 @@ class Program
           }
       }
 
-      for (int i = actuall; i < oldFile.Length; i++)
+      for (int i = actuall; i < oldFile.Count; i++)
       {
         newFile.Add(oldFile[i]);   
       }
-
-
       return newFile;
 
     }
