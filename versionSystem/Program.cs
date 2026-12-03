@@ -175,6 +175,7 @@ class Program
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS","objects"));
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes"),"");
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","index"),"");
           Console.WriteLine(Path.GetFullPath(ProjectRoot));
         
@@ -222,6 +223,7 @@ class Program
         File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","index"),indexRecords.ToArray());
         CopyDirectory(path[1],Path.Combine(ProjectRoot,".PMVS","objects"));
     }
+    
     static string ByteArrayToString(byte[] arrInput)
     {
         int i;
@@ -374,14 +376,15 @@ class Program
         
         list.Add(DateTime.Now.ToFileTimeUtc().ToString());
         
-        list.Add("Hash of previous commit");
         
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
         foreach (var path in index)
         {
             CommitsFindFiles(path,path, list);
         }
-       
+
+        message += DateTime.Now;
+        
         File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
         
         Console.WriteLine(list.Count);
@@ -486,6 +489,8 @@ class Program
       return newFile;
 
     }
+    
+    
     
     static void Main(string[] args)
     {
