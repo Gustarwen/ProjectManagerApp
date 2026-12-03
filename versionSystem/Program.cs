@@ -189,7 +189,7 @@ class Program
             try
             {
                 string[] fileName = {BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).Replace("-", "").ToLowerInvariant()};
-                if(!File.Exists(Path.Combine(target, fileName[0]))) File.Copy(file, Path.Combine(target, fileName[0]), true);
+                if(!File.Exists(Path.Combine(target, "o"+fileName[0]))) File.Copy(file, Path.Combine(target, "o"+fileName[0]), true);
                 Console.WriteLine("File "+file+" was added.");
                
                 
@@ -364,6 +364,11 @@ class Program
             CommitsFindFiles(pathOrigin,directory, filesPaths);
         }
  
+    }
+
+    private static void JoinCommits()
+    {
+        
     }
     
     private static void CreateCommit(string [] args)
