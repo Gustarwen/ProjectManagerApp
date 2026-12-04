@@ -300,6 +300,7 @@ class Program
             case "--diff":
                 CreateDiffFile(args[1], File.ReadAllLines(args[2]).ToList(),
                     File.ReadAllLines(args[3]).ToList()); break;
+            case "--join":JoinCommits(args[1],args[2]); break;
             case "--version": break;
             case "--init": InitializeProject(); break;
             case "--add": AddFiles(args.ToList()); break;
@@ -409,8 +410,52 @@ class Program
 
 }
 
-    private static void JoinCommits()
+    private static void JoinCommits(string a, string b)
     {
+        List<string> first = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","commits",a)).ToList();
+        List<string> second = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","commits",b)).ToList();
+        List<string> newCommit = new();
+        Dictionary<string, string> files1 = new();
+        Dictionary<string, string> files2 = new();
+        foreach (string file in first.Skip(2))
+        {
+     
+            files1.Add(file.Split(':')[1], file.Split(':')[0]);
+        }
+
+        foreach (string file in second.Skip(2))
+        {
+           files2.Add(file.Split(':')[1], file.Split(':')[0]);
+        }
+
+        foreach (string key in files1.Keys)
+        {
+            if (files2.ContainsKey(key))
+            {
+                if (files2[key] != files1[key])
+                {
+                    if ((files1[key][0] == 'o' && files2[key][0] == 'd'))
+                    {
+                        newCommit.Add(files2[key]);
+                    }
+                    else if ((files1[key][0] == 'd' && files2[key][0] == 'o'))
+                    {
+                        newCommit.Add(files1[key]);
+                    }
+                    Console.WriteLine("Doslo tady ke konfliktu");
+                    continue;
+                }
+            }
+            newCommit.Add(files1[key]+":"+key);
+            
+        }
+
+        foreach (string key in files2.Keys)
+        {
+            if(!files1.ContainsKey(key)){newCommit.Add(files2[key]);}
+        }
+        foreach(string f in newCommit){Console.WriteLine(f);}
+        
         
     }
     
@@ -432,13 +477,14 @@ class Program
         {
             string[] info = line.Split(':');
             string newHash = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(info[1]))).ToLower();
+            Console.WriteLine(newHash,info[0]);
             if (newHash==info[0].Substring(1))
             {
-                list.Add("o"+info[0]+":"+info[1]);
+                list.Add(info[0]+":"+info[1]);
             }
             else
             {
-                File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "d" + newHash), CreateDiffFile(info[0],BackTraceFile(info[1]),File.ReadAllLines(info[1]).ToList()));
+                File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "d" + newHash), CreateDiffFile(info[0],BackTraceFile(info[0]),File.ReadAllLines(info[1]).ToList()));
                 list.Add("d"+newHash+":"+info[1]);
             }
             
