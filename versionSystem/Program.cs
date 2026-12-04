@@ -112,17 +112,21 @@ class Program
 
         Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "nodes",
             ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-        if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes",
+        if (Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes",
                 ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
-            //here will be recovery
+           List<string> commits = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))),"index")).ToList();
+           CommitRecovery(commits[^1] );
+           File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","WHERE"),ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))));
+            
         }
         else
         {
             try
             {
 
-               File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))," ");
+               Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+               File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","nodes",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))),"index"),"init");
             }
             catch (Exception e)
             {
@@ -198,8 +202,13 @@ class Program
         Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
         Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "objects"));
         Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
+        
         Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
+        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes","init"));
+        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes","init","index"),"init");
         File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
+        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "commits","init"), "");
+        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"), "init");
         Console.WriteLine(Path.GetFullPath(ProjectRoot));
 
 
@@ -306,7 +315,9 @@ class Program
             case "--version": break;
             case "--init": InitializeProject(); break;
             case "--add": AddFiles(args.ToList()); break;
-            case "--commit": CreateCommit(args.ToArray(), "super"); break;
+            case "--commit":
+                    CreateCommit(args.ToArray());
+                    break;
             case "--remove": Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             case "--node": CreateNode(args); break;
@@ -345,34 +356,7 @@ class Program
 
         if (args[1] == "-r")
         {
-
-            if (args.Length < 4) return;
-            Directory.Delete(args[3], true);
-            string hashOfCommit = ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])));
-
-            if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)))
-            {
-                Console.WriteLine("This commit is not exists");
-            }
-
-            List<string> indexOfObjects =
-                File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", hashOfCommit)).ToList();
-
-            foreach (string file in indexOfObjects)
-            {
-                string[] DecodeFile = file.Split(':');
-                if (DecodeFile.Length < 2)
-                {
-                    Console.WriteLine(file);
-                    continue;
-                }
-
-                if (!Directory.Exists(Path.GetDirectoryName(Path.Combine(args[3], DecodeFile[1]))))
-                    Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(args[3], DecodeFile[1])));
-                File.Copy(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0]),
-                    Path.Combine(args[3], DecodeFile[1]), true);
-
-            }
+           
 
         }
 
@@ -411,6 +395,48 @@ class Program
     
 
 }
+
+    private static void CommitRecovery(string commitName)
+    {
+      
+       
+        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", commitName)))
+        {
+            Console.WriteLine("This commit is not exists");
+        }
+        //delete all from directory
+        foreach (var directory in Directory.GetDirectories(Path.Combine(ProjectRoot)))
+        {
+            if (directory.Contains(".PMVS")) continue;
+            Directory.Delete(directory, true);
+        }
+
+        foreach (var file in Directory.GetFiles(ProjectRoot))
+        {
+            File.Delete(file);
+        }
+
+            
+
+        List<string> indexOfObjects =
+            File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitName)).ToList();
+
+        foreach (string file in indexOfObjects)
+        {
+            string[] DecodeFile = file.Split(':');
+            if (DecodeFile.Length < 2)
+            {
+                Console.WriteLine(file);
+                continue;
+            }
+
+            if (!Directory.Exists(Path.GetDirectoryName(Path.Combine(ProjectRoot, DecodeFile[1]))))
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(ProjectRoot, DecodeFile[1])));
+            File.Copy(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0]),
+                Path.Combine(ProjectRoot, DecodeFile[1]), true);
+
+        }
+    }
     //join two commits and creates one
     private static void JoinCommits(string a, string b)
     {
@@ -461,21 +487,21 @@ class Program
         
     }
     //creates a commit
-    private static void CreateCommit(string [] args,string commitBefore)
+    private static void CreateCommit(string [] args)
     
     {
         string message = args[1];
         
         List<string> list = new();
-        list.Add(commitBefore);
+        list.Add(File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE")));
         
         list.Add(message);
         
         
         
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
-        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", commitBefore))) return;
-        foreach (string line in File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitBefore)).Skip(2))
+        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", list[0]))) return;
+        foreach (string line in File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", list[0])).Skip(2))
         {
             string[] info = line.Split(':');
             string newHash = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(info[1]))).ToLower();
@@ -495,7 +521,11 @@ class Program
         message += DateTime.Now;
         
         File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
-        
+        string actuallNode = File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE"));
+        List<string> content = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index")).ToList();
+        content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))));
+        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index"),content);
+
         Console.WriteLine(list.Count);
 
     }
