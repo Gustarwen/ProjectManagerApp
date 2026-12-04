@@ -1,10 +1,10 @@
-﻿using System.Net;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 namespace versionSystem;
 
 class Program
 {
+    //lcs algorythm
     private static List<string> thisLCS(string[] a, string[] b)
     {
         //matrix 
@@ -102,6 +102,7 @@ class Program
  * commits contains
  * object link and path
  */
+//create a node
     private static void CreateNode(string[] args)
     {
         if (args.Length < 2)
@@ -109,9 +110,9 @@ class Program
             return;
         }
 
-        Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "commits",
+        Console.WriteLine(Path.Combine(ProjectRoot, ".PMVS", "nodes",
             ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-        if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
+        if (File.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes",
                 ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
             //here will be recovery
@@ -121,8 +122,7 @@ class Program
             try
             {
 
-                Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits",
-                    ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+               File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))," ");
             }
             catch (Exception e)
             {
@@ -132,19 +132,21 @@ class Program
             Console.WriteLine("Node created");
         }
     }
-
+//checks, what diffs was made in two commits
     private static void Diff(string[] args)
     {
         if (args.Length < 3) return;
+        //if there is nothing like a file that represents one of commits you want...return
         if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
                 ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
             !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
                 ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
+        //load datas
         string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",
             ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
         string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",
             ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
-
+        
         Dictionary<string, string> first = new Dictionary<string, string>();
         Dictionary<string, string> second = new Dictionary<string, string>();
 
@@ -155,7 +157,7 @@ class Program
             if (th.Length < 2) continue;
             first.Add(th[1], th[0]);
         }
-
+        
         foreach (string file in commit2)
         {
             string[] th = file.Split(':');
@@ -186,7 +188,7 @@ class Program
     }
 
     private static string ProjectRoot => Directory.GetCurrentDirectory();
-
+    
     //--init create a directory for saving versions and files
     private static void InitializeProject()
     {
@@ -250,7 +252,7 @@ class Program
         File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "index"), indexRecords.ToArray());
         CopyDirectory(path[1], Path.Combine(ProjectRoot, ".PMVS", "objects"));
     }
-
+    //converts bytes to string
     static string ByteArrayToString(byte[] arrInput)
     {
         int i;
@@ -262,7 +264,7 @@ class Program
 
         return sOutput.ToString();
     }
-
+    //--help
     private static void ShowHelp()
     {
         Console.WriteLine("""
@@ -272,15 +274,15 @@ class Program
                             ./versionSystem <subCommand> [arguments]
                             
                             SubCommands:
-                                --init                                  Initialize space for Project Manager Version System - i recommend to call it as first command.
-                                --node <name>                           If node is not exist, create node with this name, else it will show you existing node with this name.
-                                --add <path>                            Add files for version them. Just call it, when your project is in more directories.
-                                --commit <"message">                    Create commit with message you specify. Warning> message is then a name of commit.
-                                --recovery -a                           List of all commits made before.
-                                --recovery -r <"message"> <path>        Recovery commit with the specified message.
-                                --recovery -f <oldFile> <diff File> <recovery File> it will apply changes to old file from diff file
-                                --diff <old file> <new file> <path>
-                                --remove                                Remove before initialized files.
+                                --init                                                   Initialize space for Project Manager Version System - i recommend to call it as first command.
+                                --node <name>                                            If node is not exist, create node with this name, else it will show you existing node with this name.
+                                --add <path>                                             Add files for version them. Just call it, when your project is in more directories.
+                                --commit <"message">                                     Create commit with message you specify. Warning> message is then a name of commit.
+                                --recovery -a                                           List of all commits made before.
+                                --recovery -r <"message"> <path>                        Recovery commit with the specified message.
+                                --recovery -f <oldFile> <diff File> <recovery File>     it will apply changes to old file from diff file
+                                --diff <old file> <new file> <path>                     When you want to recovery file using diff file
+                                --remove                                                 Remove before initialized files.
                           Examples:
                             versionSystem --init
                             versionSystem --remove
@@ -313,13 +315,13 @@ class Program
             default: Console.WriteLine("Unknown command " + args[0]); break;
         }
     }
-
+    //remove what --init created
     private static void Remove()
     {
         if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS"))) return;
         Directory.Delete(Path.Combine(ProjectRoot, ".PMVS"), true);
     }
-
+    //recovery of commit
     private static void RecoverCommits(string[] args)
     {
         if (args == null) return;
@@ -409,7 +411,7 @@ class Program
     
 
 }
-
+    //join two commits and creates one
     private static void JoinCommits(string a, string b)
     {
         List<string> first = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","commits",a)).ToList();
@@ -458,7 +460,7 @@ class Program
         
         
     }
-    
+    //creates a commit
     private static void CreateCommit(string [] args,string commitBefore)
     
     {
@@ -497,7 +499,7 @@ class Program
         Console.WriteLine(list.Count);
 
     }
-
+//recurisvely found and create latest version from diff files
     private static List<string> BackTraceFile(string deltaFileName)
     {
         if(deltaFileName[0]=='o'){return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();}
@@ -508,6 +510,7 @@ class Program
 
 
     }
+    //generate a diff file
     private static List<string> CreateDiffFile(string fileName,List<string> oldFile,List<string>newFile)
     {
      
@@ -528,7 +531,7 @@ class Program
 
                 while (!notChanges.Contains(newFile[newPos]))
                 {
-                    complete.Add(oldPos+":+:" + newFile[newPos]);
+                    complete.Add(newPos+":+:" + newFile[newPos]);
                     newPos++;
                     if (newPos >= newFile.Count) break;
                 }
@@ -550,7 +553,7 @@ class Program
 
 
     }
-    
+    //recovery of file using diff file
     private static List<string> RecoveryFile(List<string>oldFile,List<string>recoveryFile)
     {
 
