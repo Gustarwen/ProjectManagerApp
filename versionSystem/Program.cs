@@ -328,9 +328,11 @@ class Program
             case "--version": break;
             case "--init": InitializeProject(); break;
             case "--add": AddFiles(args.ToList()); break;
+            
             case "--commit":
                 CreateCommit(args.ToArray());
                 break;
+            case "--closeNode": CloseNode(args[1]); break;
             case "--remove": Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             case "--node": CreateNode(args); break;
