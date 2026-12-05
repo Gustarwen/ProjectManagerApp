@@ -4,7 +4,6 @@ namespace versionSystem;
 
 class Program
 {
-    //lcs algorythm
     private static List<string> thisLCS(string[] a, string[] b)
     {
         //matrix 
@@ -127,6 +126,7 @@ class Program
 
                Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
                File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","nodes",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))),"index"),"init");
+               File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS","nodes",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))),"PARNT"),"init");
             }
             catch (Exception e)
             {
@@ -395,6 +395,32 @@ class Program
     
 
 }
+
+    private static void CloseNode(string nodeName)
+    {
+        Console.WriteLine("tady jdu ted aktualne proste otevirat nodes...");
+        if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes",
+                ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(nodeName))))))
+        {
+            Console.WriteLine("Could not find node " + nodeName);
+            
+        }
+        List<string> indexOfCommits = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", nodeName)).ToList();
+        if (indexOfCommits.Count < 0)
+        {
+            Console.WriteLine("Did you actually change something in .PMVS directory? Bcs there is no way that you actually created a node with zero commits...so...yeah");
+            return;
+        }
+        if (indexOfCommits.Count < 2)
+        {
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(nodeName))),"closed"),indexOfCommits[0]);
+            
+        }
+
+        List<string> firstCommit;
+        List<string> secondCommit = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","commits",indexOfCommits[^1]));
+
+    }
 
     private static void CommitRecovery(string commitName)
     {
