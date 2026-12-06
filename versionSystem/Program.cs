@@ -228,6 +228,7 @@ class Program
                 };
                 if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
                     File.Copy(file, Path.Combine(target, "o" + fileName[0]), true);
+                    
                 Console.WriteLine("File " + file + " was added.");
 
 
@@ -255,7 +256,7 @@ class Program
         if (path == null || path[1].Length == 0) return;
 
         List<string> indexRecords = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "index")).ToList();
-
+        
         if (indexRecords.Contains(Path.GetFullPath(path[1]))) return;
         indexRecords.Add(Path.GetFullPath(path[1]));
         File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "index"), indexRecords.ToArray());
@@ -418,7 +419,7 @@ class Program
         }
 
         List<string> firstCommit;
-        List<string> secondCommit = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","commits",indexOfCommits[^1]));
+        List<string> secondCommit = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","commits",indexOfCommits[^1])).ToList();
 
     }
 
