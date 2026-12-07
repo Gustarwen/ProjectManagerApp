@@ -115,10 +115,10 @@ class Program
                 ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
             List<string> commits = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",
-                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))), "index")).ToList();
+               FindCommit(args[1]), "index")).ToList();
             CommitRecovery(commits[^1]);
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"),
-                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))));
+                FindCommit(args[1]));
 
         }
         else
@@ -147,62 +147,23 @@ class Program
     }
 
 //checks, what diffs was made in two commits
-    private static void Diff(string[] args)
+
+    private static string FindCommit(string message)
     {
-        if (args.Length < 3) return;
-        //if there is nothing like a file that represents one of commits you want...return
-        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
-                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))) ||
-            !File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits",
-                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))))) return;
-        //load datas
-        string[] commit1 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",
-            ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
-        string[] commit2 = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",
-            ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[2])))));
-
-        Dictionary<string, string> first = new Dictionary<string, string>();
-        Dictionary<string, string> second = new Dictionary<string, string>();
-
-        foreach (string file in commit1)
+        string commit = "";
+        foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "commits")))
         {
-
-            string[] th = file.Split(':');
-            if (th.Length < 2) continue;
-            first.Add(th[1], th[0]);
-        }
-
-        foreach (string file in commit2)
-        {
-            string[] th = file.Split(':');
-            if (th.Length < 2) continue;
-            second.Add(th[1], th[0]);
-
-            if (!first.ContainsKey(th[1]))
+            if (File.ReadAllLines(Path.GetFullPath(file))[1] == message)
             {
-                Console.WriteLine("- " + th[1]);
+                commit = Path.GetFileName(file);
+                break;
             }
-
         }
 
-        foreach (string file in commit1)
-        {
-            string[] th = file.Split(':');
-            if (th.Length < 2) continue;
-
-            if (!first.ContainsKey(th[1]))
-            {
-                Console.WriteLine("+ " + th[1]);
-            }
-
-        }
-
-
-
+        return commit;
     }
 
-    private static string ProjectRoot => Directory.GetCurrentDirectory();
-
+    private static string ProjectRoot = Directory.GetCurrentDirectory();
     //--init create a directory for saving versions and files
     private static void InitializeProject()
     {
@@ -590,6 +551,16 @@ class Program
         return finishCommit;
     }
 
+    private static void IncreaseByteArrayByOne(byte[] array)
+    {
+        bool add = true;
+        for (int i = array.Length-1; i> 0;i++)
+        {
+            array[i]++;
+            if (array[i] == 0) break;
+        }
+    }
+
 //creates a commit
     private static void CreateCommit(string [] args)
     
@@ -597,14 +568,42 @@ class Program
         string message = args[1];
         
         List<string> list = new();
-        list.Add(File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE")));
+        string prefix = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",
+            File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE")),"index")).ToList()[^1];
+        list.Add(prefix);
+        
         
         list.Add(message);
         
         
         
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
-        if (!File.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits", list[0]))) return;
+        string nextFile = "";
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "commits"), prefix + "????")) 
+        {
+            string fileName =Path.GetFileName(file);
+            //-1 = porovnavany text je mensi nez ten, ke kteremu je porovnavany
+            //+1 = porovnavany text je vetsi nez ten, ke kteremu je porovnavany
+            if (fileName.CompareTo(nextFile)>0) nextFile = fileName;
+            
+            
+
+        }
+
+        if (nextFile.Length < prefix.Length + 4)
+        {
+            nextFile = prefix;
+
+            nextFile += "aaaa";
+
+        }
+        else
+        {
+            char[] array = nextFile.Substring(prefix.Length).ToCharArray();
+            
+
+        }
+        if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits" ))) return;
         foreach (string line in File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", list[0])).Skip(2))
         {
             string[] info = line.Split(':');
@@ -623,11 +622,12 @@ class Program
         }
 
         message += DateTime.Now;
+        string commit = "";
         
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
+        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",nextFile),list);
         string actuallNode = File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE"));
         List<string> content = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index")).ToList();
-        content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))));
+        content.Add(nextFile);
         File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index"),content);
 
         Console.WriteLine(list.Count);
