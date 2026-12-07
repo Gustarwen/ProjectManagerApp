@@ -114,11 +114,12 @@ class Program
         if (Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes",
                 ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
+            string computeHash = ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])));
             List<string> commits = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",
-               FindCommit(args[1]), "index")).ToList();
+               computeHash, "index")).ToList();
             CommitRecovery(commits[^1]);
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"),
-                FindCommit(args[1]));
+              computeHash);
 
         }
         else
@@ -148,21 +149,7 @@ class Program
 
 //checks, what diffs was made in two commits
 
-    private static string FindCommit(string message)
-    {
-        string commit = "";
-        foreach (var file in Directory.GetFiles(Path.Combine(ProjectRoot, ".PMVS", "commits")))
-        {
-            if (File.ReadAllLines(Path.GetFullPath(file))[1] == message)
-            {
-                commit = Path.GetFileName(file);
-                break;
-            }
-        }
-
-        return commit;
-    }
-
+   
     private static string ProjectRoot = Directory.GetCurrentDirectory();
     //--init create a directory for saving versions and files
     private static void InitializeProject()
@@ -578,31 +565,7 @@ class Program
         
         
         List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
-        string nextFile = "";
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "commits"), prefix + "????")) 
-        {
-            string fileName =Path.GetFileName(file);
-            //-1 = porovnavany text je mensi nez ten, ke kteremu je porovnavany
-            //+1 = porovnavany text je vetsi nez ten, ke kteremu je porovnavany
-            if (fileName.CompareTo(nextFile)>0) nextFile = fileName;
-            
-            
-
-        }
-
-        if (nextFile.Length < prefix.Length + 4)
-        {
-            nextFile = prefix;
-
-            nextFile += "aaaa";
-
-        }
-        else
-        {
-            char[] array = nextFile.Substring(prefix.Length).ToCharArray();
-            
-
-        }
+       
         if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits" ))) return;
         foreach (string line in File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", list[0])).Skip(2))
         {
@@ -624,10 +587,10 @@ class Program
         message += DateTime.Now;
         string commit = "";
         
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",nextFile),list);
+        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
         string actuallNode = File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE"));
         List<string> content = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index")).ToList();
-        content.Add(nextFile);
+        content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))));
         File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index"),content);
 
         Console.WriteLine(list.Count);
