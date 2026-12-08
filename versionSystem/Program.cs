@@ -193,8 +193,11 @@ class Program
                 };
                 if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
                 {
-                    File.Copy(file, Path.Combine(target, "o" + fileName[0]), true);
-                 
+                    List<string> newObject = new();
+                    newObject.Add(Path.Combine(target,file));
+                    newObject.AddRange(File.ReadAllLines(file));
+                    File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects", "o" + fileName[0]),newObject);
+
                 }
                 List<string> contentOfFiles =
                     File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
@@ -214,7 +217,6 @@ class Program
         {
 
             if (Path.GetFileName(dir) == ".PMVS") continue;
-            Directory.CreateDirectory(Path.Combine(target, Path.GetFileName(dir)));
             CopyDirectory(node,dir, Path.Combine(target, Path.GetFileName(dir)));
             Console.WriteLine($"added {Path.GetFileName(dir)}");
         }
@@ -430,17 +432,16 @@ class Program
             File.Delete(file);
         }
 
-            
+            //whole recovery
 
-        List<string> indexOfObjects =
-            File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitName)).ToList();
+        List<string> indexOfObjects = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitName)).ToList();
 
         foreach (string file in indexOfObjects)
         {
             string[] DecodeFile = file.Split(':');
             if (DecodeFile.Length < 2)
             {
-                Console.WriteLine(file);
+               
                 continue;
             }
 
@@ -448,12 +449,17 @@ class Program
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(ProjectRoot, DecodeFile[1])));
             if (DecodeFile[0][0] == 'o')
             {
-                File.Copy(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0]),
-                    Path.Combine(ProjectRoot, DecodeFile[1]), true);
+               File.WriteAllLines(Path.Combine(ProjectRoot,DecodeFile[1]),File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects", DecodeFile[0])).Skip(1));
             }
             else
             {
-                File.WriteAllLines(Path.Combine(DecodeFile[1]), BackTraceFile(DecodeFile[0]));
+                Console.WriteLine("supeeeeeeeeeeeeeeeeeeer"+DecodeFile[0]);
+                File.WriteAllLines(Path.Combine(ProjectRoot,DecodeFile[1]), BackTraceFile(DecodeFile[0]));
+                foreach (var line in BackTraceFile(DecodeFile[0]))
+                {
+                    Console.WriteLine("super"+line);
+                }
+                
             }
            
 
@@ -599,7 +605,7 @@ class Program
                }
                else
                {
-                   string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file)));
+                   string diffname = "d"+ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
 
                    string normalName = Directory
                        .EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname)
@@ -617,15 +623,15 @@ class Program
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
                             File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects",diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile));
-                            list.Add("d"+diffname+":"+file);
+                            list.Add(diffname+":"+file);
                             Console.WriteLine(file +" byl nalezen v predeslem commitu jako diff file");
                         }
                         else
                         {
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
-                          File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","d"+diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile)); 
-                          list.Add("d"+diffname+":"+file);
+                          File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects",diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile)); 
+                          list.Add(diffname+":"+file);
                           
                         }
                     }
@@ -633,7 +639,8 @@ class Program
             }
             else
             {
-                string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file)));
+                if (!File.Exists(file)) continue;
+                string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
                 
                 Console.WriteLine("predchozi commit neobsahuje vubec zadny zaznam o danem file");
                 string originalFile = Directory.EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname).FirstOrDefault();
@@ -641,8 +648,11 @@ class Program
                 {
                     list.Add(Path.GetFileName(originalFile)+":"+file);
                 }else {
-                       File.Copy(file,Path.Combine(ProjectRoot,".PMVS","objects","o"+diffname)); 
-                       list.Add("d"+diffname+":"+file);
+                       List<string> newObject = new();
+                       newObject.Add(file);
+                       newObject.AddRange(File.ReadAllLines(file));
+                       File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","o"+diffname),newObject);
+                       list.Add(diffname+":"+file);
                 }
             }
             
@@ -652,10 +662,10 @@ class Program
         message += DateTime.Now;
         string commit = "";
         
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))),list);
+        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))).ToLower(),list);
         string actuallNode = File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE"));
         List<string> content = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index")).ToList();
-        content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))));
+        content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower());
         File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index"),content);
 
         Console.WriteLine(list.Count);
@@ -664,10 +674,11 @@ class Program
 //recurisvely found and create latest version from diff files
     private static List<string> BackTraceFile(string deltaFileName)
     {
-        if(deltaFileName[0]=='o'){return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();}
-        
+        Console.WriteLine(deltaFileName);
+        if(deltaFileName[0]=='o'){ return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).Skip(1).ToList();}
         List<string> deltaFile = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();
        List<string> nextFile = BackTraceFile(deltaFile[0]);
+       Console.WriteLine("number of this: "+RecoveryFile(nextFile, deltaFile).FirstOrDefault());
        return RecoveryFile(nextFile, deltaFile);
 
 
@@ -721,51 +732,73 @@ class Program
 
       
       List<string> newFile = new();
-      int nextLine = 0;
-      int actuall = 0;
+      int nextLine = -1;
       char action = ' ';
    
       
       if(recoveryFile.Count==0){
           return new();
       }
-      for (int i = 1; i < recoveryFile.Count; i++)
+      int actuallLine = 0;
+      int recoveryLine = 2;
+      string content = "";
+      while(actuallLine  <oldFile.Count&&recoveryLine<recoveryFile.Count)
       {
-          string content = "";
-       string[] line  = recoveryFile[i].Split(':');
-         nextLine = int.Parse(line[0]);
-         Console.WriteLine(nextLine);
-          action = line[1][0];
-          for (int j = 2; j < line.Length; j++)
+          Console.WriteLine("pruchod cyklem "+actuallLine);
+          do
           {
-              content+=line[j];
-          }
+              string[] line = recoveryFile[recoveryLine].Split(':');
+                
+              if (line.Length < 3) break;
+              nextLine = int.Parse(line[0]);
+              action = line[1][0];
+              foreach (var str in line.Skip(2))
+              {
+                  content += str;
+              }
+              Console.WriteLine(content);
 
-          while (actuall != nextLine&& actuall<oldFile.Count)
-          {
-              newFile.Add(oldFile[actuall]);
-              actuall++;
+              if (actuallLine >= nextLine)
+              {
+                  switch (action)
+                  {
+                      case '+':newFile.Add(content); break;
+                      case '-': actuallLine++; break;
+                  }
+                  recoveryLine++;
+              }
+
               
+
+
+
+          } while (nextLine < actuallLine && recoveryLine<recoveryFile.Count);
+          while (actuallLine!=nextLine)
+          {
+              if (actuallLine >= oldFile.Count)
+              {
+                  Console.WriteLine(actuallLine+" je vetsi nez pocet itemu ve file");
+                  actuallLine++;
+                  break;
+              }
+              Console.WriteLine("juj....tak prej ne...content se zapisuje");
+              newFile.Add(oldFile[actuallLine]);
+              actuallLine++;
           }
 
-          if (action == '-' && actuall == nextLine)
+          if (actuallLine >= oldFile.Count)
           {
-              actuall++;}
-
-          if (action == '+' && actuall == nextLine)
-          {
-
-              newFile.Add(content);
+              actuallLine++;
           }
-      }
 
-      for (int i = actuall; i < oldFile.Count; i++)
-      {
-        newFile.Add(oldFile[i]);   
+
+
       }
+      
       return newFile;
 
     }
+    
     
     //
     
