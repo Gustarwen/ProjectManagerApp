@@ -683,6 +683,20 @@ class Program
 
 
     }
+
+    private static void LogHistory()
+    {
+        List<string> commitsList = Directory.GetDirectories(Path.Combine(ProjectRoot,".PMVS","commits")).ToList();
+        while (true)
+        {
+            
+        }
+    }
+
+    private static List<string> RecursiveLog()
+    {
+        
+    }
     //generate a diff file
     private static List<string> CreateDiffFile(string fileName,List<string> oldFile,List<string>newFile)
     {
