@@ -453,7 +453,6 @@ class Program
             }
             else
             {
-                Console.WriteLine("supeeeeeeeeeeeeeeeeeeer"+DecodeFile[0]);
                 File.WriteAllLines(Path.Combine(ProjectRoot,DecodeFile[1]), BackTraceFile(DecodeFile[0]));
                 foreach (var line in BackTraceFile(DecodeFile[0]))
                 {
@@ -605,7 +604,7 @@ class Program
                }
                else
                {
-                   string diffname = "d"+ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
+                   string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
 
                    string normalName = Directory
                        .EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname)
@@ -622,16 +621,16 @@ class Program
                             
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
-                            File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects",diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile));
-                            list.Add(diffname+":"+file);
+                            File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","d"+diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile));
+                            list.Add("d"+diffname+":"+file);
                             Console.WriteLine(file +" byl nalezen v predeslem commitu jako diff file");
                         }
                         else
                         {
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
-                          File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects",diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile)); 
-                          list.Add(diffname+":"+file);
+                          File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","d"+diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile)); 
+                          list.Add("d"+diffname+":"+file);
                           
                         }
                     }
@@ -652,7 +651,8 @@ class Program
                        newObject.Add(file);
                        newObject.AddRange(File.ReadAllLines(file));
                        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","o"+diffname),newObject);
-                       list.Add(diffname+":"+file);
+                       list.Add("o"+diffname+":"+file);
+                       Console.WriteLine("sem jsem se jeste dostal");
                 }
             }
             
@@ -674,11 +674,11 @@ class Program
 //recurisvely found and create latest version from diff files
     private static List<string> BackTraceFile(string deltaFileName)
     {
-        Console.WriteLine(deltaFileName);
+        
         if(deltaFileName[0]=='o'){ return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).Skip(1).ToList();}
         List<string> deltaFile = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();
        List<string> nextFile = BackTraceFile(deltaFile[0]);
-       Console.WriteLine("number of this: "+RecoveryFile(nextFile, deltaFile).FirstOrDefault());
+      
        return RecoveryFile(nextFile, deltaFile);
 
 
@@ -693,25 +693,32 @@ class Program
             complete.Add(fileName);
             int newPos = 0;
             int oldPos = 0;
-            while (oldPos < oldFile.Count && newPos < newFile.Count)
+            int ultranewPos = 0;
+            while (oldPos < oldFile.Count || ultranewPos < newFile.Count)
             {
                 while (!notChanges.Contains(oldFile[oldPos]))
                 {
                     complete.Add(oldPos+":-:" + oldFile[oldPos]);
                     oldPos++;
+                    newPos++;
                     if (oldPos >= oldFile.Count) break;
                 }
 
-                while (!notChanges.Contains(newFile[newPos]))
+                
+                while (!notChanges.Contains(newFile[ultranewPos]))
                 {
-                    complete.Add(newPos+":+:" + newFile[newPos]);
-                    newPos++;
-                    if (newPos >= newFile.Count) break;
+                    complete.Add(newPos+":+:" + newFile[ultranewPos]);
+                    ultranewPos++;
+                    if (ultranewPos >= newFile.Count) break;
                 }
+
+               
+                
 
                 if (oldPos < oldFile.Count && newPos < newFile.Count)
                 {
                     newPos++;
+                    ultranewPos++;
                     oldPos++;
 
                 }
@@ -729,73 +736,88 @@ class Program
     //recovery of file using diff file
     private static List<string> RecoveryFile(List<string>oldFile,List<string>recoveryFile)
     {
-
-      
-      List<string> newFile = new();
-      int nextLine = -1;
-      char action = ' ';
-   
-      
-      if(recoveryFile.Count==0){
-          return new();
-      }
-      int actuallLine = 0;
-      int recoveryLine = 2;
-      string content = "";
-      while(actuallLine  <oldFile.Count&&recoveryLine<recoveryFile.Count)
-      {
-          Console.WriteLine("pruchod cyklem "+actuallLine);
-          do
-          {
-              string[] line = recoveryFile[recoveryLine].Split(':');
+        List<string> NewFile = new();
+        int actLine = 0;
+        int nextLine = 0;
+        int recoveryLine = 0;
+        foreach (var item in recoveryFile)
+        {
+            Console.WriteLine(item);
+        }
+        while (actLine < oldFile.Count || recoveryLine < recoveryFile.Count)
+        {
+            Console.WriteLine($"actualni line {actLine}, recovery line {recoveryLine} a next line je {nextLine}");
+            while (nextLine<=actLine)
+            {
                 
-              if (line.Length < 3) break;
-              nextLine = int.Parse(line[0]);
-              action = line[1][0];
-              foreach (var str in line.Skip(2))
-              {
-                  content += str;
-              }
-              Console.WriteLine(content);
+                if (recoveryLine < recoveryFile.Count)
+                {
+                    string[] line;
+                    do
+                    {
+                        
+                        line = recoveryFile[recoveryLine].Split(":");
+                        if(line.Length<2){recoveryLine++; Console.WriteLine("muse se zvednout recovery file");}
+                    } while (line.Length < 2&&recoveryLine < recoveryFile.Count);
+                    
+                    
+                    nextLine = int.Parse(line[0]);
+                    if (actLine >= nextLine)
+                    {
+                        char action = line[1][0];
+                        Console.WriteLine(line[1][0]);
+                        if (action == '+')
+                        {
+                            string content = new string("");
 
-              if (actuallLine >= nextLine)
-              {
-                  switch (action)
-                  {
-                      case '+':newFile.Add(content); break;
-                      case '-': actuallLine++; break;
-                  }
-                  recoveryLine++;
-              }
+                            foreach (var con in line.Skip(2))
+                            {
+                                content += con;
+                            }
+                            NewFile.Add(content);
+                        }
 
-              
+                        if (action == '-')
+                        {
+                            Console.WriteLine("byl zvednut actline");
+                            actLine++;
 
-
-
-          } while (nextLine < actuallLine && recoveryLine<recoveryFile.Count);
-          while (actuallLine!=nextLine)
-          {
-              if (actuallLine >= oldFile.Count)
-              {
-                  Console.WriteLine(actuallLine+" je vetsi nez pocet itemu ve file");
-                  actuallLine++;
-                  break;
-              }
-              Console.WriteLine("juj....tak prej ne...content se zapisuje");
-              newFile.Add(oldFile[actuallLine]);
-              actuallLine++;
-          }
-
-          if (actuallLine >= oldFile.Count)
-          {
-              actuallLine++;
-          }
+                        }
+                            
+                        recoveryLine++;
 
 
 
-      }
-      
-      return newFile;
+                    }
+                    else
+                    {
+                        break;
+                    }
+
+                }
+                else
+                {
+                    recoveryLine++;
+                    nextLine = oldFile.Count;
+                    break;
+                }
+            }
+
+            while (actLine<nextLine)
+            {
+                if (actLine < oldFile.Count)
+                {
+                    NewFile.Add(oldFile[actLine]);
+                }
+                
+                actLine++;
+            }
+        }
+
+        return NewFile;
+
+
+
 
     }
     
