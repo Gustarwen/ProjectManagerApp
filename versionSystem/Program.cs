@@ -1,6 +1,8 @@
 ﻿using System.Data;
 using System.Security.Cryptography;
 using System.Text;
+using Spectre.Console;
+
 namespace versionSystem;
 //oprav recovery je ti to jasne?
 class Program
@@ -117,10 +119,10 @@ class Program
         {
             string computeHash = ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])));
             List<string> commits = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",
-               computeHash, "index")).ToList();
+                computeHash, "index")).ToList();
             CommitRecovery(commits[^1]);
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"),
-              computeHash);
+                computeHash);
 
         }
         else
@@ -154,8 +156,9 @@ class Program
 
 //checks, what diffs was made in two commits
 
-   
+
     private static string ProjectRoot = Directory.GetCurrentDirectory();
+
     //--init create a directory for saving versions and files
     private static void InitializeProject()
     {
@@ -194,14 +197,15 @@ class Program
                 if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
                 {
                     List<string> newObject = new();
-                    newObject.Add(Path.Combine(target,file));
+                    newObject.Add(Path.Combine(target, file));
                     newObject.AddRange(File.ReadAllLines(file));
-                    File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects", "o" + fileName[0]),newObject);
+                    File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject);
 
                 }
+
                 List<string> contentOfFiles =
                     File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
-                if(!contentOfFiles.Contains(file)) contentOfFiles.Add(file);
+                if (!contentOfFiles.Contains(file)) contentOfFiles.Add(file);
                 File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files"), contentOfFiles);
                 Console.WriteLine("File " + file + " was added.");
 
@@ -217,7 +221,7 @@ class Program
         {
 
             if (Path.GetFileName(dir) == ".PMVS") continue;
-            CopyDirectory(node,dir, Path.Combine(target, Path.GetFileName(dir)));
+            CopyDirectory(node, dir, Path.Combine(target, Path.GetFileName(dir)));
             Console.WriteLine($"added {Path.GetFileName(dir)}");
         }
     }
@@ -227,7 +231,8 @@ class Program
     {
         if (path.Count < 2) return;
         if (path == null || path[1].Length == 0) return;
-        CopyDirectory(File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE")),path[1], Path.Combine(ProjectRoot, ".PMVS", "objects"));
+        CopyDirectory(File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE")), path[1],
+            Path.Combine(ProjectRoot, ".PMVS", "objects"));
     }
 
     //converts bytes to string
@@ -285,12 +290,12 @@ class Program
             case "--init": InitializeProject(); break;
             case "--NodesLog": LogHistory(); break;
             case "--add": AddFiles(args.ToList()); break;
-            
+
             case "--commit":
                 CreateCommit(args.ToArray());
                 break;
             case "--closeNode": CloseNode(args[1]); break;
-            case "--merge":MergeCommit(args[1], args[2]); break;
+            case "--merge": MergeCommit(args[1], args[2]); break;
             case "--remove": Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             case "--node": CreateNode(args); break;
@@ -392,7 +397,7 @@ class Program
         if (indexOfCommits.Count < 2)
         {
 
-            
+
 
         }
 
@@ -402,12 +407,12 @@ class Program
         Dictionary<string, string> secondCommit = File
             .ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", indexOfCommits[^1])).Skip(2)
             .Select(line => line.Split(':', 2)).ToDictionary(p => p[1], p => p[0]);
-        
+
         File.WriteAllLines(
             Path.Combine(ProjectRoot, ".PMVS", "nodes",
                 ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(nodeName))), "closed"),
-            CreateFinishCommit(indexOfCommits[0],indexOfCommits[^1]));
-        
+            CreateFinishCommit(indexOfCommits[0], indexOfCommits[^1]));
+
 
 
     }
@@ -433,16 +438,17 @@ class Program
             File.Delete(file);
         }
 
-            //whole recovery
+        //whole recovery
 
-        List<string> indexOfObjects = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitName)).ToList();
+        List<string> indexOfObjects =
+            File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", commitName)).ToList();
 
         foreach (string file in indexOfObjects)
         {
             string[] DecodeFile = file.Split(':');
             if (DecodeFile.Length < 2)
             {
-               
+
                 continue;
             }
 
@@ -450,27 +456,60 @@ class Program
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(ProjectRoot, DecodeFile[1])));
             if (DecodeFile[0][0] == 'o')
             {
-               File.WriteAllLines(Path.Combine(ProjectRoot,DecodeFile[1]),File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects", DecodeFile[0])).Skip(1));
+                File.WriteAllLines(Path.Combine(ProjectRoot, DecodeFile[1]),
+                    File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", DecodeFile[0])).Skip(1));
             }
             else
             {
-                File.WriteAllLines(Path.Combine(ProjectRoot,DecodeFile[1]), BackTraceFile(DecodeFile[0]));
+                File.WriteAllLines(Path.Combine(ProjectRoot, DecodeFile[1]), BackTraceFile(DecodeFile[0]));
                 foreach (var line in BackTraceFile(DecodeFile[0]))
                 {
-                    Console.WriteLine("super"+line);
+                    Console.WriteLine("super" + line);
                 }
-                
+
             }
-           
+
 
         }
     }
 
-    private static void ConflictResulter(string filepath1, string filepath2)
+    private static void ConflictResulter(string filepath1, string filepath2, string originalFile)
     {
-        Console.WriteLine("this is my first commit in this section");
-        
+        List<string> First = BackTraceFile(filepath1);
+        List<string> Second = BackTraceFile(filepath2);
+        List<string> Original = File.ReadAllLines(originalFile).Skip(1).ToList();
+
+
+        //prosim te... vrat se potom sem...tady to dodelej.
+        //kazdy radek se zmenou bude obsahovat barvu...aby uzivatel vedel co se tam pridava
+        //to je asi realne vse
+        var table = new Table()
+            .AddColumn(Path.GetFileName(filepath1))
+            .AddColumn("Original")
+            .AddColumn(Path.GetFileName(filepath2));
+       
+       
+
+        for (int i = 0; i < Math.Max(File.ReadAllLines(originalFile).Length,Math.Max(First.Count,Second.Count)); i++)
+        {
+            string[] row = new string[3]{"","",""};
+            if(First.Count>i)row[0] = First[i];
+            if(Original.Count>i)row[1] = Original[i];
+            if(Second.Count>i)row[2] = Second[i];
+            table.AddRow(Markup.Escape(row[0]), Markup.Escape(row[1]), Markup.Escape(row[2]));
+            
+        }
+
+       
+        AnsiConsole.Write(table);
+       var fruit = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title("What's your favorite fruit?")
+                .AddChoices("Keep", "Banana", "Orange", "Mango", "Strawberry"));
+  
+        AnsiConsole.MarkupLine($"You selected: [green]{fruit}[/]");
     }
+
     private static int IsSameHistory(string filename1, string filename2)
     {
         /*
@@ -482,39 +521,47 @@ class Program
         string file = filename1;
         while (true)
         {
-           
-          //co to ma znamenat
-            
-           file= File.ReadLines(Path.Combine(".PMVS","objects",file)).FirstOrDefault();
-           if (file == null) break;
-           if (file == filename2)
-           {
-               return 1;}
-           filePath.Add(file);
-           if (file[0] == 'o')
-           {
-               file = filename2;
-               break;
-           }
+
+            //co to ma znamenat
+            if (file[0] == 'o')
+            {
+                file = filename2;
+                break;
+            }
+            file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).FirstOrDefault();
+            if (file == null) break;
+            if (file == filename2)
+            {
+                return 1;
+            }
+
+            filePath.Add(file);
+            if (file[0] == 'o')
+            {
+                file = filename2;
+                break;
+            }
         }
 
         while (true)
         {
             if (file[0] == 'o') break;
-           file = File.ReadLines(Path.Combine(".PMVS","objects",file)).First();
-           if (file == null) break;
-           if (filePath.Contains(file))
-           {
-               if (file[0] == 'o') continue;
-               return -1;
-           }
+            file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
+            if (file == null) break;
+            if (filePath.Contains(file))
+            {
+                if (file[0] == 'o') continue;
+                return -1;
+            }
 
-          
+
         }
+
         return 0;
-        
-        
+
+
     }
+
     //join two commits and creates one
     //jako a a b se bere nazev commitud
     private static void JoinCommits(string a, string b)
@@ -526,13 +573,13 @@ class Program
         Dictionary<string, string> files2 = new();
         foreach (string file in first.Skip(2))
         {
-     
+
             files1.Add(file.Split(':')[1], file.Split(':')[0]);
         }
 
         foreach (string file in second.Skip(2))
         {
-           files2.Add(file.Split(':')[1], file.Split(':')[0]);
+            files2.Add(file.Split(':')[1], file.Split(':')[0]);
         }
 
         foreach (string key in files1.Keys)
@@ -576,7 +623,7 @@ class Program
 
 
     }
-    
+
     private static List<string> CreateFinishCommit(string a, string b)
     {
         Dictionary<string, string> firstCommit = File
@@ -594,26 +641,29 @@ class Program
             {
                 if (firstCommit[key] == secondCommit[key])
                 {
-                    
-                    finishCommit.Add(firstCommit[key]+":"+key);
+
+                    finishCommit.Add(firstCommit[key] + ":" + key);
                     continue;
-                    
+
                 }
 
                 string name = "d" + ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(a + b)));
-               File.WriteAllLines( Path.Combine(ProjectRoot,".PMVS","objects",name),CreateDiffFile(secondCommit[key],File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", firstCommit[key])).ToList(),File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", secondCommit[key])).ToList()));
-               finishCommit.Add(name+":"+key);
-                
+                File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", name),
+                    CreateDiffFile(secondCommit[key],
+                        File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", firstCommit[key])).ToList(),
+                        File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", secondCommit[key])).ToList()));
+                finishCommit.Add(name + ":" + key);
+
             }
         }
 
         return finishCommit;
     }
-    
+
     private static void IncreaseByteArrayByOne(byte[] array)
     {
         bool add = true;
-        for (int i = array.Length-1; i> 0;i++)
+        for (int i = array.Length - 1; i > 0; i++)
         {
             array[i]++;
             if (array[i] == 0) break;
@@ -621,264 +671,302 @@ class Program
     }
 
 //creates a commit
-    private static void CreateCommit(string [] args)
-    
+    private static void CreateCommit(string[] args)
+
     {
         string message = args[1];
-        
+
         List<string> list = new();
         string prefix = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",
-            File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE")),"index")).ToList()[^1];
+            File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE")), "index")).ToList()[^1];
         list.Add(prefix);
-        
-        
+
+
         list.Add(message);
-        
-        
-        
-        List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","index")).ToList();
-       
-        if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits" ))) return;
-        List<string> FilesToHandle = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE")), "files")).ToList(); 
-        Dictionary<string,string> previousCommit =  File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits",prefix)).Select(p => p.Split(':', 2)).Skip(2).ToDictionary(p => p[1], p => p[0]);
-        
+
+
+
+        List<string> index = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "index")).ToList();
+
+        if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "commits"))) return;
+        List<string> FilesToHandle = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes",
+            File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE")), "files")).ToList();
+        Dictionary<string, string> previousCommit =
+            File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", prefix)).Select(p => p.Split(':', 2))
+                .Skip(2).ToDictionary(p => p[1], p => p[0]);
+
         foreach (string file in FilesToHandle)
         {
             Console.WriteLine(file);
             string name = Path.GetFileName(file);
             if (previousCommit.ContainsKey(file))
             {
-               if(previousCommit[file].Substring(1)==ByteArrayToString( SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
-               {
-                   Console.WriteLine(file+" byl nalezen v predeslem commitu a beze zmeny");
-                   list.Add(previousCommit[file]+":" + file);
-                   
-               }
-               else
-               {
-                   string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
+                if (previousCommit[file].Substring(1) ==
+                    ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
+                {
+                    Console.WriteLine(file + " byl nalezen v predeslem commitu a beze zmeny");
+                    list.Add(previousCommit[file] + ":" + file);
 
-                   string normalName = Directory
-                       .EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname)
-                       .FirstOrDefault();
-                    if ( normalName!= null)
-                   {
-                       list.Add("o"+normalName+":"+file);
-                       Console.WriteLine(file +" byl nalezen v predeslem a zmenil se, ale uz zmenu prepsal nekdo predtim");
-                   }
+                }
+                else
+                {
+                    string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
+
+                    string normalName = Directory
+                        .EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname)
+                        .FirstOrDefault();
+                    if (normalName != null)
+                    {
+                        list.Add("o" + normalName + ":" + file);
+                        Console.WriteLine(file +
+                                          " byl nalezen v predeslem a zmenil se, ale uz zmenu prepsal nekdo predtim");
+                    }
                     else
                     {
                         if (previousCommit[file][0] == 'd')
                         {
-                            
+
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
-                            File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","d"+diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile));
-                            list.Add("d"+diffname+":"+file);
-                            Console.WriteLine(file +" byl nalezen v predeslem commitu jako diff file");
+                            File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "d" + diffname),
+                                CreateDiffFile(previousCommit[file], OldFile, NewFile));
+                            list.Add("d" + diffname + ":" + file);
+                            Console.WriteLine(file + " byl nalezen v predeslem commitu jako diff file");
                         }
                         else
                         {
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
-                          File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","d"+diffname),CreateDiffFile(previousCommit[file],OldFile,NewFile)); 
-                          list.Add("d"+diffname+":"+file);
-                          
+                            File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "d" + diffname),
+                                CreateDiffFile(previousCommit[file], OldFile, NewFile));
+                            list.Add("d" + diffname + ":" + file);
+
                         }
                     }
-               }
+                }
             }
             else
             {
                 if (!File.Exists(file)) continue;
                 string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
-                
+
                 Console.WriteLine("predchozi commit neobsahuje vubec zadny zaznam o danem file");
-                string originalFile = Directory.EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname).FirstOrDefault();
-                       if(originalFile!=null)
+                string originalFile = Directory
+                    .EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname).FirstOrDefault();
+                if (originalFile != null)
                 {
-                    list.Add(Path.GetFileName(originalFile)+":"+file);
-                }else {
-                       List<string> newObject = new();
-                       newObject.Add(file);
-                       newObject.AddRange(File.ReadAllLines(file));
-                       File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","objects","o"+diffname),newObject);
-                       list.Add("o"+diffname+":"+file);
-                       Console.WriteLine("sem jsem se jeste dostal");
+                    list.Add(Path.GetFileName(originalFile) + ":" + file);
+                }
+                else
+                {
+                    List<string> newObject = new();
+                    newObject.Add(file);
+                    newObject.AddRange(File.ReadAllLines(file));
+                    File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + diffname), newObject);
+                    list.Add("o" + diffname + ":" + file);
+                    Console.WriteLine("sem jsem se jeste dostal");
                 }
             }
-            
-            
+
+
         }
-       
+
         message += DateTime.Now;
         string commit = "";
-        
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","commits",ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))).ToLower(),list);
-        string actuallNode = File.ReadAllText(Path.Combine(ProjectRoot,".PMVS","WHERE"));
-        List<string> content = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index")).ToList();
+
+        File.WriteAllLines(
+            Path.Combine(ProjectRoot, ".PMVS", "commits",
+                ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))).ToLower(), list);
+        string actuallNode = File.ReadAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"));
+        List<string> content = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", actuallNode, "index"))
+            .ToList();
         content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower());
-        File.WriteAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",actuallNode,"index"),content);
+        File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", actuallNode, "index"), content);
 
         Console.WriteLine(list.Count);
 
     }
+
 //recurisvely found and create latest version from diff files
     private static List<string> BackTraceFile(string deltaFileName)
     {
-        
-        if(deltaFileName[0]=='o'){ return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).Skip(1).ToList();}
-        List<string> deltaFile = File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",deltaFileName)).ToList();
-       List<string> nextFile = BackTraceFile(deltaFile[0]);
-      
-       return RecoveryFile(nextFile, deltaFile);
+        deltaFileName = Path.GetFileName(deltaFileName);
+
+        if (deltaFileName[0] == 'o')
+        {
+            return File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", deltaFileName)).Skip(1).ToList();
+        }
+
+        List<string> deltaFile =
+            File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", deltaFileName)).ToList();
+        List<string> nextFile = BackTraceFile(deltaFile[0]);
+
+        return RecoveryFile(nextFile, deltaFile);
 
 
     }
 
     private static void LogHistory()
     {
-        List<string> commitsList = Directory.GetDirectories(Path.Combine(ProjectRoot,".PMVS","nodes")).ToList();
-        string rootList="";
+        List<string> commitsList = Directory.GetDirectories(Path.Combine(ProjectRoot, ".PMVS", "nodes")).ToList();
+        string rootList = "";
         foreach (string dir in commitsList)
         {
-            if(!File.Exists(Path.Combine(dir,"PARNT")))rootList=Path.GetFileName(dir);
+            if (!File.Exists(Path.Combine(dir, "PARNT"))) rootList = Path.GetFileName(dir);
         }
+
         commitsList.Remove(rootList);
-        RecursiveLogHistory(rootList,0,commitsList.Where(p=>File.Exists(Path.Combine(p,"PARNT"))).ToList());
+        RecursiveLogHistory(rootList, 0, commitsList.Where(p => File.Exists(Path.Combine(p, "PARNT"))).ToList());
         Console.ForegroundColor = ConsoleColor.White;
     }
+
     //merge commit (prvni file, druhy file)
     private static List<string> MergeCommit(string a, string b)
     {
         int isSameHistory = IsSameHistory(a, b);
         Console.WriteLine(isSameHistory);
-        if ( isSameHistory== 1)
+        if (isSameHistory == 1)
         {
-            return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",a)).ToList();
+            return File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", a)).ToList();
         }
 
         else if (isSameHistory == -1)
         {
-            return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",b)).ToList();
+            return File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", b)).ToList();
         }
         else
         {
-            Console.WriteLine("doslo ke konfliktu");
+            string file = a;
+            while (true)
+            {
+                if (file[0] == 'o') break;
+                file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
+            }
+
+            ConflictResulter(Path.Combine(ProjectRoot, ".PMVS", "objects", a),
+                Path.Combine(ProjectRoot, ".PMVS", "objects", b), Path.Combine(".PMVS","objects",file));
         }
 
         return new();
     }
-    private static void RecursiveLogHistory(string rootOf, int layer, List<string> allNodes,List<bool>drawLine=null)
+
+    private static void RecursiveLogHistory(string rootOf, int layer, List<string> allNodes, List<bool> drawLine = null)
     {
         if (drawLine == null)
         {
-            drawLine = new();}
-        if(File.ReadAllText(Path.Combine(".PMVS","WHERE"))==Path.GetFileName(rootOf))Console.ForegroundColor = ConsoleColor.Yellow;
+            drawLine = new();
+        }
+
+        if (File.ReadAllText(Path.Combine(".PMVS", "WHERE")) == Path.GetFileName(rootOf))
+            Console.ForegroundColor = ConsoleColor.Yellow;
         else
         {
             Console.ForegroundColor = ConsoleColor.White;
         }
-     
+
         string final_text = "";
-        for (int i = 0; i < layer-1; i++)
+        for (int i = 0; i < layer - 1; i++)
         {
             if (drawLine.Count > i)
-            { if ( drawLine[i])
+            {
+                if (drawLine[i])
                 {
-                    final_text +='|'+"   ";
+                    final_text += '|' + "   ";
                     continue;
                 }
-                
+
             }
-               
-            
-            final_text +=' '+"   ";
+
+
+            final_text += ' ' + "   ";
         }
-      
-       
+
+
 
         if (layer > 0)
         {
-            final_text +="|_> "+rootOf;
+            final_text += "|_> " + rootOf;
         }
         else
         {
-            final_text +=rootOf;
+            final_text += rootOf;
         }
+
         Console.WriteLine(final_text);
 
-        
-      
-        foreach (var node in allNodes.Where(p=>File.ReadAllText(Path.Combine(".PMVS","nodes",p, "PARNT")) == rootOf))
+
+
+        foreach (var node in allNodes.Where(p =>
+                     File.ReadAllText(Path.Combine(".PMVS", "nodes", p, "PARNT")) == rootOf))
         {
 
-           
-            if (node ==allNodes.Where(p=>File.ReadAllText(Path.Combine(".PMVS","nodes",p, "PARNT"))==rootOf).Last())
+
+            if (node == allNodes.Where(p => File.ReadAllText(Path.Combine(".PMVS", "nodes", p, "PARNT")) == rootOf)
+                    .Last())
             {
-              
-                    RecursiveLogHistory(Path.GetFileName(node),layer+1,allNodes,new List<bool>(drawLine){false});
+
+                RecursiveLogHistory(Path.GetFileName(node), layer + 1, allNodes, new List<bool>(drawLine) { false });
             }
             else
             {
-                RecursiveLogHistory(Path.GetFileName(node),layer+1,allNodes,new List<bool>(drawLine){true});
+                RecursiveLogHistory(Path.GetFileName(node), layer + 1, allNodes, new List<bool>(drawLine) { true });
             }
         }
-        
+
     }
 
 
     //generate a diff file
-    private static List<string> CreateDiffFile(string fileName,List<string> oldFile,List<string>newFile)
+    private static List<string> CreateDiffFile(string fileName, List<string> oldFile, List<string> newFile)
     {
-     
-         
-            List<string> notChanges = thisLCS(oldFile.ToArray(), newFile.ToArray());
-            List<string> complete = new();
-            complete.Add(fileName);
-            int newPos = 0;
-            int oldPos = 0;
-            int ultranewPos = 0;
-            while (oldPos < oldFile.Count || ultranewPos < newFile.Count)
+
+
+        List<string> notChanges = thisLCS(oldFile.ToArray(), newFile.ToArray());
+        List<string> complete = new();
+        complete.Add(fileName);
+        int newPos = 0;
+        int oldPos = 0;
+        int ultranewPos = 0;
+        while (oldPos < oldFile.Count || ultranewPos < newFile.Count)
+        {
+            if (oldPos < oldFile.Count)
             {
-                if (oldPos < oldFile.Count)
-                {
-                    while (!notChanges.Contains(oldFile[oldPos]))
-                    {
-
-                        complete.Add(oldPos + ":-:" + oldFile[oldPos]);
-                        oldPos++;
-                        newPos++;
-                        if (oldPos >= oldFile.Count) break;
-                    }
-                }
-
-                if (ultranewPos < newFile.Count)
+                while (!notChanges.Contains(oldFile[oldPos]))
                 {
 
-
-                    while (!notChanges.Contains(newFile[ultranewPos]))
-                    {
-                        complete.Add(newPos + ":+:" + newFile[ultranewPos]);
-                        ultranewPos++;
-                        if (ultranewPos >= newFile.Count) break;
-                    }
-                }
-
-
-
-
-                if (oldPos < oldFile.Count && newPos < newFile.Count)
-                {
-                    newPos++;
-                    ultranewPos++;
+                    complete.Add(oldPos + ":-:" + oldFile[oldPos]);
                     oldPos++;
-
+                    newPos++;
+                    if (oldPos >= oldFile.Count) break;
                 }
+            }
+
+            if (ultranewPos < newFile.Count)
+            {
+
+
+                while (!notChanges.Contains(newFile[ultranewPos]))
+                {
+                    complete.Add(newPos + ":+:" + newFile[ultranewPos]);
+                    ultranewPos++;
+                    if (ultranewPos >= newFile.Count) break;
+                }
+            }
+
+
+
+
+            if (oldPos < oldFile.Count && newPos < newFile.Count)
+            {
+                newPos++;
+                ultranewPos++;
+                oldPos++;
 
             }
 
-            return complete;
+        }
+
+        return complete;
 
 
 
@@ -886,8 +974,9 @@ class Program
 
 
     }
+
     //recovery of file using diff file
-    private static List<string> RecoveryFile(List<string>oldFile,List<string>recoveryFile)
+    private static List<string> RecoveryFile(List<string> oldFile, List<string> recoveryFile)
     {
         List<string> NewFile = new();
         int actLine = 0;
@@ -897,23 +986,28 @@ class Program
         {
             Console.WriteLine(item);
         }
+
         while (actLine < oldFile.Count || recoveryLine < recoveryFile.Count)
         {
             Console.WriteLine($"actualni line {actLine}, recovery line {recoveryLine} a next line je {nextLine}");
-            while (nextLine<=actLine)
+            while (nextLine <= actLine)
             {
-                
+
                 if (recoveryLine < recoveryFile.Count)
                 {
                     string[] line;
                     do
                     {
-                        
+
                         line = recoveryFile[recoveryLine].Split(":");
-                        if(line.Length<2){recoveryLine++; Console.WriteLine("muse se zvednout recovery file");}
-                    } while (line.Length < 2&&recoveryLine < recoveryFile.Count);
-                    
-                    
+                        if (line.Length < 2)
+                        {
+                            recoveryLine++;
+                            Console.WriteLine("muse se zvednout recovery file");
+                        }
+                    } while (line.Length < 2 && recoveryLine < recoveryFile.Count);
+
+
                     nextLine = int.Parse(line[0]);
                     if (actLine >= nextLine)
                     {
@@ -927,6 +1021,7 @@ class Program
                             {
                                 content += con;
                             }
+
                             NewFile.Add(content);
                         }
 
@@ -936,7 +1031,7 @@ class Program
                             actLine++;
 
                         }
-                            
+
                         recoveryLine++;
 
 
@@ -956,13 +1051,13 @@ class Program
                 }
             }
 
-            while (actLine<nextLine)
+            while (actLine < nextLine)
             {
                 if (actLine < oldFile.Count)
                 {
                     NewFile.Add(oldFile[actLine]);
                 }
-                
+
                 actLine++;
             }
         }
@@ -973,14 +1068,20 @@ class Program
 
 
     }
-    
-    
+
+
     //
-    
+
     static void Main(string[] args)
     {
-       
-            CommandDictionary(args);
+
         
+        // Status spinner for work
+        Console.WriteLine(Console.WindowWidth);
+        CommandDictionary(args);
     }
+    //
+
+
+
 }
