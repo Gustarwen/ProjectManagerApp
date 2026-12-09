@@ -257,13 +257,12 @@ class Program
                                 --node <name>                                            If node is not exist, create node with this name, else it will show you existing node with this name.
                                 --add <path>                                             Add files for version them. Just call it, when your project is in more directories.
                                 --commit <"message">                                     Create commit with message you specify. Warning> message is then a name of commit.
-                                --recovery -a                                           List of all commits made before.
-                                --recovery -r <"message"> <path>                        Recovery commit with the specified message.
-                                --recovery -f <oldFile> <diff File> <recovery File>     it will apply changes to old file from diff file
+                                --NodesLog                                                Show you all nodes and relationships between each node.
                                 --diff <old file> <new file> <path>                     When you want to recovery file using diff file
                                 --remove                                                 Remove before initialized files.
                           Examples:
                             versionSystem --init
+                            versionSystem --NodesLog
                             versionSystem --remove
                             versionSystem --add .
                             versionSystem --commit "first commit"
@@ -284,12 +283,14 @@ class Program
             case "--join": JoinCommits(args[1], args[2]); break;
             case "--version": break;
             case "--init": InitializeProject(); break;
+            case "--NodesLog": LogHistory(); break;
             case "--add": AddFiles(args.ToList()); break;
             
             case "--commit":
                 CreateCommit(args.ToArray());
                 break;
             case "--closeNode": CloseNode(args[1]); break;
+            case "--merge":MergeCommit(args[1], args[2]); break;
             case "--remove": Remove(); break;
             case "--recovery": RecoverCommits(args.ToArray()); break;
             case "--node": CreateNode(args); break;
@@ -464,7 +465,58 @@ class Program
 
         }
     }
+
+    private static void ConflictResulter(string filepath1, string filepath2)
+    {
+        Console.WriteLine("this is my first commit in this section");
+        
+    }
+    private static int IsSameHistory(string filename1, string filename2)
+    {
+        /*
+         * 1 = filename1 je v hiearchii vys nez filename2
+         * 0 = zadna korelace
+         * -1 filename2 > filename1
+         */
+        HashSet<string> filePath = new();
+        string file = filename1;
+        while (true)
+        {
+           
+          //co to ma znamenat
+            
+           file= File.ReadLines(Path.Combine(".PMVS","objects",file)).FirstOrDefault();
+           if (file == null) break;
+           if (file == filename2)
+           {
+               return 1;}
+           filePath.Add(file);
+           if (file[0] == 'o')
+           {
+               file = filename2;
+               break;
+           }
+        }
+
+        while (true)
+        {
+            if (file[0] == 'o') break;
+           file = File.ReadLines(Path.Combine(".PMVS","objects",file)).First();
+           if (file == null) break;
+           if (filePath.Contains(file))
+           {
+               if (file[0] == 'o') continue;
+               return -1;
+           }
+
+          
+        }
+        return 0;
+        
+        
+    }
     //join two commits and creates one
+    //jako a a b se bere nazev commitud
     private static void JoinCommits(string a, string b)
     {
         List<string> first = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "commits", a)).ToList();
@@ -500,7 +552,7 @@ class Program
                         continue;
                     }
 
-                    Console.WriteLine("Doslo tady ke konfliktu");
+                    MergeCommit(files1[key], files2[key]);
                     continue;
                 }
             }
@@ -524,7 +576,7 @@ class Program
 
 
     }
-
+    
     private static List<string> CreateFinishCommit(string a, string b)
     {
         Dictionary<string, string> firstCommit = File
@@ -557,7 +609,7 @@ class Program
 
         return finishCommit;
     }
-
+    
     private static void IncreaseByteArrayByOne(byte[] array)
     {
         bool add = true;
@@ -686,17 +738,96 @@ class Program
 
     private static void LogHistory()
     {
-        List<string> commitsList = Directory.GetDirectories(Path.Combine(ProjectRoot,".PMVS","commits")).ToList();
-        while (true)
+        List<string> commitsList = Directory.GetDirectories(Path.Combine(ProjectRoot,".PMVS","nodes")).ToList();
+        string rootList="";
+        foreach (string dir in commitsList)
         {
-            
+            if(!File.Exists(Path.Combine(dir,"PARNT")))rootList=Path.GetFileName(dir);
         }
+        commitsList.Remove(rootList);
+        RecursiveLogHistory(rootList,0,commitsList.Where(p=>File.Exists(Path.Combine(p,"PARNT"))).ToList());
+        Console.ForegroundColor = ConsoleColor.White;
     }
-
-    private static List<string> RecursiveLog()
+    //merge commit (prvni file, druhy file)
+    private static List<string> MergeCommit(string a, string b)
     {
+        int isSameHistory = IsSameHistory(a, b);
+        Console.WriteLine(isSameHistory);
+        if ( isSameHistory== 1)
+        {
+            return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",a)).ToList();
+        }
+
+        else if (isSameHistory == -1)
+        {
+            return File.ReadAllLines(Path.Combine(ProjectRoot,".PMVS","objects",b)).ToList();
+        }
+        else
+        {
+            Console.WriteLine("doslo ke konfliktu");
+        }
+
+        return new();
+    }
+    private static void RecursiveLogHistory(string rootOf, int layer, List<string> allNodes,List<bool>drawLine=null)
+    {
+        if (drawLine == null)
+        {
+            drawLine = new();}
+        if(File.ReadAllText(Path.Combine(".PMVS","WHERE"))==Path.GetFileName(rootOf))Console.ForegroundColor = ConsoleColor.Yellow;
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.White;
+        }
+     
+        string final_text = "";
+        for (int i = 0; i < layer-1; i++)
+        {
+            if (drawLine.Count > i)
+            { if ( drawLine[i])
+                {
+                    final_text +='|'+"   ";
+                    continue;
+                }
+                
+            }
+               
+            
+            final_text +=' '+"   ";
+        }
+      
+       
+
+        if (layer > 0)
+        {
+            final_text +="|_> "+rootOf;
+        }
+        else
+        {
+            final_text +=rootOf;
+        }
+        Console.WriteLine(final_text);
+
+        
+      
+        foreach (var node in allNodes.Where(p=>File.ReadAllText(Path.Combine(".PMVS","nodes",p, "PARNT")) == rootOf))
+        {
+
+           
+            if (node ==allNodes.Where(p=>File.ReadAllText(Path.Combine(".PMVS","nodes",p, "PARNT"))==rootOf).Last())
+            {
+              
+                    RecursiveLogHistory(Path.GetFileName(node),layer+1,allNodes,new List<bool>(drawLine){false});
+            }
+            else
+            {
+                RecursiveLogHistory(Path.GetFileName(node),layer+1,allNodes,new List<bool>(drawLine){true});
+            }
+        }
         
     }
+
+
     //generate a diff file
     private static List<string> CreateDiffFile(string fileName,List<string> oldFile,List<string>newFile)
     {
@@ -710,24 +841,32 @@ class Program
             int ultranewPos = 0;
             while (oldPos < oldFile.Count || ultranewPos < newFile.Count)
             {
-                while (!notChanges.Contains(oldFile[oldPos]))
+                if (oldPos < oldFile.Count)
                 {
-                    complete.Add(oldPos+":-:" + oldFile[oldPos]);
-                    oldPos++;
-                    newPos++;
-                    if (oldPos >= oldFile.Count) break;
+                    while (!notChanges.Contains(oldFile[oldPos]))
+                    {
+
+                        complete.Add(oldPos + ":-:" + oldFile[oldPos]);
+                        oldPos++;
+                        newPos++;
+                        if (oldPos >= oldFile.Count) break;
+                    }
                 }
 
-                
-                while (!notChanges.Contains(newFile[ultranewPos]))
+                if (ultranewPos < newFile.Count)
                 {
-                    complete.Add(newPos+":+:" + newFile[ultranewPos]);
-                    ultranewPos++;
-                    if (ultranewPos >= newFile.Count) break;
+
+
+                    while (!notChanges.Contains(newFile[ultranewPos]))
+                    {
+                        complete.Add(newPos + ":+:" + newFile[ultranewPos]);
+                        ultranewPos++;
+                        if (ultranewPos >= newFile.Count) break;
+                    }
                 }
 
-               
-                
+
+
 
                 if (oldPos < oldFile.Count && newPos < newFile.Count)
                 {
@@ -840,6 +979,8 @@ class Program
     
     static void Main(string[] args)
     {
+       
             CommandDictionary(args);
+        
     }
 }
