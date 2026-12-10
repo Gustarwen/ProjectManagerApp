@@ -1,5 +1,4 @@
-﻿using System.Data;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Spectre.Console;
 
@@ -330,7 +329,7 @@ class Program
                 string[] Name = File.ReadAllLines(file);
                 if (Name.Length < 1) return;
 
-                Console.WriteLine(Name[0]);
+               
             }
         }
 
@@ -378,7 +377,6 @@ class Program
 
     private static void CloseNode(string nodeName)
     {
-        Console.WriteLine("tady jdu ted aktualne proste zavirat nodes...");
         if (!Directory.Exists(Path.Combine(ProjectRoot, ".PMVS", "nodes",
                 ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(nodeName))))))
         {
@@ -462,10 +460,7 @@ class Program
             else
             {
                 File.WriteAllLines(Path.Combine(ProjectRoot, DecodeFile[1]), BackTraceFile(DecodeFile[0]));
-                foreach (var line in BackTraceFile(DecodeFile[0]))
-                {
-                    Console.WriteLine("super" + line);
-                }
+
 
             }
 
@@ -473,46 +468,105 @@ class Program
         }
     }
 
-    private static void ConflictResulter(string filepath1, string filepath2, string originalFile)
+    private static List<string> ConflictResulter(string filepath1, string filepath2, string originalFile)
     {
-        List<string> First = BackTraceFile(filepath1);
-        List<string> Second = BackTraceFile(filepath2);
-        List<string> Original = File.ReadAllLines(originalFile).Skip(1).ToList();
-        List<string> FirstDiff = File.ReadAllLines(filepath1).Skip(1).ToList();
-        List<string> SecondDiff = File.ReadAllLines(filepath2).Skip(1).ToList();
-        
-
-        //prosim te... vrat se potom sem...tady to dodelej.
-        //kazdy radek se zmenou bude obsahovat barvu...aby uzivatel vedel co se tam pridava
-        //to je asi realne vse
+        Console.OutputEncoding = Encoding.UTF8;
         var table = new Table()
             .AddColumn(Path.GetFileName(filepath1))
             .AddColumn("Original")
             .AddColumn(Path.GetFileName(filepath2));
-       
-       
-
-        for (int i = 0; i < Math.Max(File.ReadAllLines(originalFile).Length,Math.Max(First.Count,Second.Count)); i++)
+        List<string> newFile = new();
+        AnsiConsole.Status()
+            .Start("comapring files", ctx =>
         {
-            string[] row = new string[3]{"","",""};
-            if(First.Count>i)row[0] = First[i];
-            if(Original.Count>i)row[1] = Original[i];
-            if(Second.Count>i)row[2] = Second[i];
-            table.AddRow(Markup.Escape(row[0]), Markup.Escape(row[1]), Markup.Escape(row[2]));
-            
-        }
-
+        List<string> First = BackTraceFile(filepath1);
+        List<string> Second = BackTraceFile(filepath2);
+        List<string> Original = File.ReadAllLines(originalFile).Skip(1).ToList();
+        List<string> FirstDiff = CreateDiffFile("something", Original, BackTraceFile(filepath1)).Skip(1).ToList();
+        List<string> SecondDiff =CreateDiffFile("something", Original, BackTraceFile(filepath2)).Skip(1).ToList();
        
-      
-    
-       var table2 = new Table()
-           .AddColumn("Feature")
-           .AddColumn("Description")
-           .AddRow("[green]Markup[/]", "Rich text with colors and styles")
-           .AddRow("[blue]Tables[/]", "Structured data display")
-           .AddRow("[yellow]Progress[/]", "Spinners and progress bars");
-       AnsiConsole.Write(table2);
 
+        //prosim te... vrat se potom sem...tady to dodelej.
+        //kazdy radek se zmenou bude obsahovat barvu...aby uzivatel vedel co se tam pridava
+        //to je asi realne vse
+      
+       
+            int diffFile1 = 0;
+            int diffFile2 = 0;
+            string[] line;
+        
+            int firstDiffNextLine = 0;
+            int secondDiffNextLine = 0;
+            char action1 = ' ';
+            char action2 = ' ';
+            for (int i = 0; i < Math.Max(File.ReadAllLines(originalFile).Length,Math.Max(First.Count,Second.Count)); i++)
+            {
+                if(diffFile1 <FirstDiff.Count)
+                {
+                    line = FirstDiff[diffFile1].Split(":");
+                    if (line.Length >= 3)
+                    {
+                        firstDiffNextLine = int.Parse(line[0]);
+                        if (firstDiffNextLine <= i)
+                        {
+                            action1 = line[1][0];
+                            diffFile1++;
+                        }
+                    }
+              
+                
+                }
+                
+                if(diffFile2 <SecondDiff.Count)
+                {
+                    line = SecondDiff[diffFile2].Split(":");
+                    if (line.Length >= 3)
+                    {
+                        secondDiffNextLine = int.Parse(line[0]);
+                        if (secondDiffNextLine <= i)
+                        {
+                            action2 = line[1][0];
+                            diffFile2++;
+                        }
+                    }
+              
+                
+                }
+                string[] row = new string[3]{"","",""};
+                if(First.Count>i)row[0] =    Markup.Escape(First[i]);
+                if(Original.Count>i)row[1] = Markup.Escape(Original[i]);
+                if(Second.Count>i)row[2] =   Markup.Escape(Second[i]);
+                if (action1 == '-' || action2 == '-')
+                {
+                    row[1] = "[white on red]"+row[1] + "[/]";
+                }
+                if(action1 == '+'){row[0]="[white on green]"+row[0] + "[/]";}
+                if(action2 == '+'){row[2]="[white on green]"+row[2] + "[/]";}
+
+                if (diffFile1 <= diffFile2)
+                {
+                    if(diffFile1 <FirstDiff.Count) newFile.Add(FirstDiff[diffFile1]);
+                    if(diffFile2 <SecondDiff.Count) newFile.Add(SecondDiff[diffFile2]);
+                }
+                else{
+                    if(diffFile2 <SecondDiff.Count) newFile.Add(SecondDiff[diffFile2]);
+                    if(diffFile1 <FirstDiff.Count) newFile.Add(FirstDiff[diffFile1]);
+                }
+                table.AddRow(row);
+                action1 = ' ';
+                action2 = ' ';
+
+                
+            }
+        });
+            
+         AnsiConsole.Write(table);
+         foreach (var change in newFile)
+         {
+             AnsiConsole.Write(AnsiConsole.Prompt(new SelectionPrompt<string>().Title("")));
+         }
+        
+        
     }
 
     private static int IsSameHistory(string filename1, string filename2)
@@ -621,10 +675,6 @@ class Program
             }
         }
 
-        foreach (string f in newCommit)
-        {
-            Console.WriteLine(f);
-        }
 
 
     }
@@ -709,7 +759,6 @@ class Program
                 if (previousCommit[file].Substring(1) ==
                     ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
                 {
-                    Console.WriteLine(file + " byl nalezen v predeslem commitu a beze zmeny");
                     list.Add(previousCommit[file] + ":" + file);
 
                 }
@@ -723,9 +772,7 @@ class Program
                     if (normalName != null)
                     {
                         list.Add("o" + normalName + ":" + file);
-                        Console.WriteLine(file +
-                                          " byl nalezen v predeslem a zmenil se, ale uz zmenu prepsal nekdo predtim");
-                    }
+                            }
                     else
                     {
                         if (previousCommit[file][0] == 'd')
@@ -736,8 +783,7 @@ class Program
                             File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "d" + diffname),
                                 CreateDiffFile(previousCommit[file], OldFile, NewFile));
                             list.Add("d" + diffname + ":" + file);
-                            Console.WriteLine(file + " byl nalezen v predeslem commitu jako diff file");
-                        }
+                               }
                         else
                         {
                             List<string> OldFile = BackTraceFile(previousCommit[file]);
@@ -755,8 +801,7 @@ class Program
                 if (!File.Exists(file)) continue;
                 string diffname = ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
 
-                Console.WriteLine("predchozi commit neobsahuje vubec zadny zaznam o danem file");
-                string originalFile = Directory
+                 string originalFile = Directory
                     .EnumerateFiles(Path.Combine(ProjectRoot, ".PMVS", "objects"), "?" + diffname).FirstOrDefault();
                 if (originalFile != null)
                 {
@@ -769,8 +814,7 @@ class Program
                     newObject.AddRange(File.ReadAllLines(file));
                     File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + diffname), newObject);
                     list.Add("o" + diffname + ":" + file);
-                    Console.WriteLine("sem jsem se jeste dostal");
-                }
+                   }
             }
 
 
@@ -788,7 +832,7 @@ class Program
         content.Add(ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower());
         File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", actuallNode, "index"), content);
 
-        Console.WriteLine(list.Count);
+   
 
     }
 
@@ -920,7 +964,7 @@ class Program
 
     }
 
-
+    
     //generate a diff file
     private static List<string> CreateDiffFile(string fileName, List<string> oldFile, List<string> newFile)
     {
@@ -932,9 +976,9 @@ class Program
         int newPos = 0;
         int oldPos = 0;
         int ultranewPos = 0;
-        while (oldPos < oldFile.Count || ultranewPos < newFile.Count)
+        while (oldPos <= oldFile.Count || ultranewPos <= newFile.Count)
         {
-            if (oldPos < oldFile.Count)
+             if (oldPos < oldFile.Count)
             {
                 while (!notChanges.Contains(oldFile[oldPos]))
                 {
@@ -961,13 +1005,12 @@ class Program
 
 
 
-            if (oldPos < oldFile.Count && newPos < newFile.Count)
-            {
+           
                 newPos++;
                 ultranewPos++;
                 oldPos++;
 
-            }
+            
 
         }
 
@@ -987,14 +1030,10 @@ class Program
         int actLine = 0;
         int nextLine = 0;
         int recoveryLine = 0;
-        foreach (var item in recoveryFile)
-        {
-            Console.WriteLine(item);
-        }
+        
 
         while (actLine < oldFile.Count || recoveryLine < recoveryFile.Count)
         {
-            Console.WriteLine($"actualni line {actLine}, recovery line {recoveryLine} a next line je {nextLine}");
             while (nextLine <= actLine)
             {
 
@@ -1008,7 +1047,7 @@ class Program
                         if (line.Length < 2)
                         {
                             recoveryLine++;
-                            Console.WriteLine("muse se zvednout recovery file");
+            
                         }
                     } while (line.Length < 2 && recoveryLine < recoveryFile.Count);
 
@@ -1017,7 +1056,7 @@ class Program
                     if (actLine >= nextLine)
                     {
                         char action = line[1][0];
-                        Console.WriteLine(line[1][0]);
+                  
                         if (action == '+')
                         {
                             string content = new string("");
@@ -1032,7 +1071,7 @@ class Program
 
                         if (action == '-')
                         {
-                            Console.WriteLine("byl zvednut actline");
+                           
                             actLine++;
 
                         }
