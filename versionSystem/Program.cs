@@ -478,7 +478,9 @@ class Program
         List<string> First = BackTraceFile(filepath1);
         List<string> Second = BackTraceFile(filepath2);
         List<string> Original = File.ReadAllLines(originalFile).Skip(1).ToList();
-
+        List<string> FirstDiff = File.ReadAllLines(filepath1).Skip(1).ToList();
+        List<string> SecondDiff = File.ReadAllLines(filepath2).Skip(1).ToList();
+        
 
         //prosim te... vrat se potom sem...tady to dodelej.
         //kazdy radek se zmenou bude obsahovat barvu...aby uzivatel vedel co se tam pridava
@@ -501,13 +503,16 @@ class Program
         }
 
        
-        AnsiConsole.Write(table);
-       var fruit = AnsiConsole.Prompt(
-            new SelectionPrompt<string>()
-                .Title("What's your favorite fruit?")
-                .AddChoices("Keep", "Banana", "Orange", "Mango", "Strawberry"));
-  
-        AnsiConsole.MarkupLine($"You selected: [green]{fruit}[/]");
+      
+    
+       var table2 = new Table()
+           .AddColumn("Feature")
+           .AddColumn("Description")
+           .AddRow("[green]Markup[/]", "Rich text with colors and styles")
+           .AddRow("[blue]Tables[/]", "Structured data display")
+           .AddRow("[yellow]Progress[/]", "Spinners and progress bars");
+       AnsiConsole.Write(table2);
+
     }
 
     private static int IsSameHistory(string filename1, string filename2)
@@ -1075,9 +1080,8 @@ class Program
     static void Main(string[] args)
     {
 
-        
         // Status spinner for work
-        Console.WriteLine(Console.WindowWidth);
+ 
         CommandDictionary(args);
     }
     //
