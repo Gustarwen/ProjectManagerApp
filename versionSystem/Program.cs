@@ -282,8 +282,8 @@ class Program
         {
             case "--help": ShowHelp(); break;
             case "--diff":
-                CreateDiffFile(args[1], File.ReadAllLines(args[2]).ToList(),
-                    File.ReadAllLines(args[3]).ToList()); break;
+                File.WriteAllLines(Path.Combine(args[3]),CreateDiffFile(args[3], File.ReadAllLines(args[1]).ToList(),
+                    File.ReadAllLines(args[2]).ToList())); break;
             case "--join": JoinCommits(args[1], args[2]); break;
             case "--version": break;
             case "--init": InitializeProject(); break;
@@ -476,14 +476,12 @@ class Program
             .AddColumn("Original")
             .AddColumn(Path.GetFileName(filepath2));
         List<string> newFile = new();
-        AnsiConsole.Status()
-            .Start("comapring files", ctx =>
-        {
+       
         List<string> First = BackTraceFile(filepath1);
         List<string> Second = BackTraceFile(filepath2);
         List<string> Original = File.ReadAllLines(originalFile).Skip(1).ToList();
-        List<string> FirstDiff = CreateDiffFile("something", Original, BackTraceFile(filepath1)).Skip(1).ToList();
-        List<string> SecondDiff =CreateDiffFile("something", Original, BackTraceFile(filepath2)).Skip(1).ToList();
+        List<string> FirstDiff = CreateDiffFile(Path.GetFileName(filepath1), Original, BackTraceFile(filepath1)).Skip(1).ToList();
+        List<string> SecondDiff =CreateDiffFile(Path.GetFileName(filepath2), Original, BackTraceFile(filepath2)).Skip(1).ToList();
        
 
         //prosim te... vrat se potom sem...tady to dodelej.
@@ -506,9 +504,11 @@ class Program
                     line = FirstDiff[diffFile1].Split(":");
                     if (line.Length >= 3)
                     {
+                       
                         firstDiffNextLine = int.Parse(line[0]);
                         if (firstDiffNextLine <= i)
                         {
+                            newFile.Add(FirstDiff[diffFile1]);
                             action1 = line[1][0];
                             diffFile1++;
                         }
@@ -525,6 +525,7 @@ class Program
                         secondDiffNextLine = int.Parse(line[0]);
                         if (secondDiffNextLine <= i)
                         {
+                            newFile.Add(SecondDiff[diffFile2]);
                             action2 = line[1][0];
                             diffFile2++;
                         }
@@ -543,30 +544,38 @@ class Program
                 if(action1 == '+'){row[0]="[white on green]"+row[0] + "[/]";}
                 if(action2 == '+'){row[2]="[white on green]"+row[2] + "[/]";}
 
-                if (diffFile1 <= diffFile2)
-                {
-                    if(diffFile1 <FirstDiff.Count) newFile.Add(FirstDiff[diffFile1]);
-                    if(diffFile2 <SecondDiff.Count) newFile.Add(SecondDiff[diffFile2]);
-                }
-                else{
-                    if(diffFile2 <SecondDiff.Count) newFile.Add(SecondDiff[diffFile2]);
-                    if(diffFile1 <FirstDiff.Count) newFile.Add(FirstDiff[diffFile1]);
-                }
+                
                 table.AddRow(row);
                 action1 = ' ';
                 action2 = ' ';
 
                 
             }
-        });
+        
             
          AnsiConsole.Write(table);
-         foreach (var change in newFile)
+         Console.WriteLine(newFile.Count);
+         for (int i = 0; i < newFile.Count; i++)
          {
-             AnsiConsole.Write(AnsiConsole.Prompt(new SelectionPrompt<string>().Title("")));
+             string choice = "";
+             if (newFile[i].Split(":")[1][0] == '-')
+             {
+                 choice =AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[red]"+Markup.Escape(newFile[i])+"[/]")
+                     .AddChoices(new string[] { "Keep", "Left" }));
+             }
+             else
+             {
+                 choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+                     .Title("[green]" + Markup.Escape(newFile[i]) + "[/]")
+                     .AddChoices(new string[] { "Keep", "Left" }));
+             }
+             if(choice == "Left"){newFile.RemoveAt(i);}
+
+
          }
         
         
+        return newFile; 
     }
 
     private static int IsSameHistory(string filename1, string filename2)
@@ -969,56 +978,78 @@ class Program
     private static List<string> CreateDiffFile(string fileName, List<string> oldFile, List<string> newFile)
     {
 
-
+        
         List<string> notChanges = thisLCS(oldFile.ToArray(), newFile.ToArray());
         List<string> complete = new();
         complete.Add(fileName);
-        int newPos = 0;
-        int oldPos = 0;
-        int ultranewPos = 0;
-        while (oldPos <= oldFile.Count || ultranewPos <= newFile.Count)
+        int old = 0;
+        int newf = 0;
+        int newc = 0;
+        int lcs = 0;
+
+      Console.WriteLine(notChanges.Count);
+        while (old < oldFile.Count || newf < newFile.Count || lcs < notChanges.Count)
         {
-             if (oldPos < oldFile.Count)
+           
+            if (old < oldFile.Count)
             {
-                while (!notChanges.Contains(oldFile[oldPos]))
+                if (lcs == notChanges.Count)
                 {
-
-                    complete.Add(oldPos + ":-:" + oldFile[oldPos]);
-                    oldPos++;
-                    newPos++;
-                    if (oldPos >= oldFile.Count) break;
+                    complete.Add(old+":-:");
+                    old++;
                 }
+                else
+                {
+                    Console.WriteLine(notChanges[lcs]+" "+oldFile[old]);
+                    while (oldFile[old] != notChanges[lcs])
+                    {
+                       
+                        complete.Add(old + ":-:");
+                        old++;
+                        if (old >= oldFile.Count) break;
+
+                    }
+                }
+               
+            }
+            if (newf < newFile.Count)
+            {
+                if (lcs==notChanges.Count)
+                {
+                    complete.Add(newc+":+:"+newFile[newf]);
+                    newf++;
+                    break;
+                }
+                
+                while (newFile[newf] != notChanges[lcs])
+                {
+                    complete.Add(newc+":+:"+newFile[newf]);
+                    newf++;
+                    if (newf >= newFile.Count) break;
+                    
+                }
+                
             }
 
-            if (ultranewPos < newFile.Count)
+            if (old < oldFile.Count && newf < newFile.Count && oldFile[old] == notChanges[lcs] &&
+                newFile[newf] == notChanges[lcs])
             {
-
-
-                while (!notChanges.Contains(newFile[ultranewPos]))
-                {
-                    complete.Add(newPos + ":+:" + newFile[ultranewPos]);
-                    ultranewPos++;
-                    if (ultranewPos >= newFile.Count) break;
-                }
+                
+                lcs++;
+                old++;
+                newf++;
+                newc = lcs;
+                
+                
+                
             }
-
-
-
 
            
-                newPos++;
-                ultranewPos++;
-                oldPos++;
-
-            
-
+           
         }
 
+
         return complete;
-
-
-
-
 
 
     }
