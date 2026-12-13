@@ -207,6 +207,8 @@ public class Program
                                 --add <path>                                             Add files for version them. Just call it, when your project is in more directories.
                                 --commit <"message">                                     Create commit with message you specify. Warning> message is then a name of commit.
                                 --NodesLog                                                Show you all nodes and relationships between each node.
+                                --closeNode   <node message>                             You are supposed to know node message.
+                                --merge   <file1> <file2>                               This is for nothing...for now...but you can try it. Create a diff file and normal file, and then, if the files have not same history, it will ask you what changes to keep and what lost.
                                 --diff <old file> <new file> <path>                     When you want to recovery file using diff file
                                 --remove                                                 Remove before initialized files.
                           Examples:
