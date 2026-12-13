@@ -1,4 +1,5 @@
-﻿using versionSystem;
+﻿using System.Text;
+using versionSystem;
 
 namespace versionSystemTest;
 [Collection("directoryaccess")]
@@ -9,6 +10,14 @@ public class UnitTest1
     {
         Program.InitializeProject();
         Assert.True(Directory.Exists(".PMVS"));
+    }
+
+    [Fact]
+    public void IncreaseByteArray()
+    {
+        byte[]byteArray =Encoding.UTF8.GetBytes("B");
+        Program.IncreaseByteArrayByOne(byteArray);
+        Assert.Equal('6',byteArray[0].ToString()[0]);
     }
 
     [Fact]
