@@ -2,7 +2,7 @@
 
 namespace versionSystemTest;
 using versionSystem;
-
+[Collection("DirectoryUsingFunctions")]
 public class DiffFileTest
 {
     private readonly ITestOutputHelper _output;
@@ -22,7 +22,7 @@ public class DiffFileTest
     public void CreatingDiffFiles(string[] a, string[] b,string[] eq)
     {
         Directory.CreateDirectory("test");
-        Directory.SetCurrentDirectory("test");
+        Program.ProjectRoot = "test";
         var diffFIle = DiffFiles.CreateDiffFile("something", a.ToList(), b.ToList());
         
 
@@ -32,8 +32,10 @@ public class DiffFileTest
         for (int i = 1; i < diffFIle.Count; i++)
         {
             Assert.Equal(eq[i-1], diffFIle[i]);
+            
         }
-
+        Directory.Delete("test",true);
+        
 
 }
     [Theory]

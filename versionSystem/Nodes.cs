@@ -16,11 +16,34 @@ public class Nodes
 
     public static void CloseNode(string nodeName)
     {
-        if (!Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))))))
+        string path = (Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+            Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName)))));
+        if (!Directory.Exists(path))
         {
             Console.WriteLine("Could not find node " + nodeName);
             return;
         }
+      
+        foreach (var node in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
+        {
+            string parent = "";
+            if (File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "PARNT")))
+            {
+                parent = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "PARNT"));
+                Console.WriteLine(parent + " "+Path.GetFileName(path));
+                if (parent == Path.GetFileName(path))
+                {
+                    if (!File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "closed")))
+                    {
+                        return;
+                    }
+                     
+                    
+                }
+            }
+            
+        }
+        
 
         List<string> indexOfCommits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))),"index")).ToList();
         if (indexOfCommits.Count < 0)

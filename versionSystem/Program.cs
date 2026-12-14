@@ -111,26 +111,26 @@ public class Program
     public static string ProjectRoot = Directory.GetCurrentDirectory();
 
     //--init create a directory for saving versions and files
-    public static void InitializeProject()
-    {
+        public static void InitializeProject()
+        {
 
 
 
-        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
-        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "objects"));
-        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "objects"));
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
 
-        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
-        Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init"));
-        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "index"), "init");
-        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "files"), "init");
-        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
-        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "commits", "init"), "");
-        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"), "init");
-        Console.WriteLine(Path.GetFullPath(ProjectRoot));
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init"));
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "index"), "init");
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "files"), "init");
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "commits", "init"), "");
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"), "init");
+            Console.WriteLine(Path.GetFullPath(ProjectRoot));
 
 
-    }
+        }
 
     //using by --add for recursively copying files
     public static void CopyDirectory(string node, string source, string target)
