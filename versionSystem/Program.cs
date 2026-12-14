@@ -123,7 +123,7 @@ public class Program
         Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
         Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init"));
         File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "index"), "init");
-        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "files"), "");
+        File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "nodes", "init", "files"), "init");
         File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
         File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "commits", "init"), "");
         File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"), "init");
@@ -231,7 +231,7 @@ public class Program
             case "--diff":
                 File.WriteAllLines(Path.Combine(args[3]), DiffFiles.CreateDiffFile(args[3], File.ReadAllLines(args[1]).ToList(),
                     File.ReadAllLines(args[2]).ToList())); break;
-            case "--join":
+            case "--joinCommits":
                 Commits.JoinCommits(args[1], args[2]); break;
             case "--version": break;
             case "--init": InitializeProject(); break;

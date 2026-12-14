@@ -203,7 +203,7 @@ public class Commits
 
     }
 
-    public static void CreateCommit(string[] args)
+    public static string CreateCommit(string[] args)
 
     {
         string message = args[1];
@@ -220,7 +220,7 @@ public class Commits
 
         List<string> index = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "index")).ToList();
 
-        if (!Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits"))) return;
+        if (!Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits"))) return null;
         List<string> FilesToHandle = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
             File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "files")).ToList();
         Dictionary<string, string> previousCommit =
@@ -300,17 +300,18 @@ public class Commits
 
         message += DateTime.Now;
         string commit = "";
+        string commitName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower();
 
         File.WriteAllLines(
             Path.Combine(Program.ProjectRoot, ".PMVS", "commits",
-                Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message)))).ToLower(), list);
+                Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower()), list);
         string actuallNode = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"));
         List<string> content = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", actuallNode, "index"))
             .ToList();
         content.Add(Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower());
         File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", actuallNode, "index"), content);
+        return commitName;
 
-   
 
     }
 

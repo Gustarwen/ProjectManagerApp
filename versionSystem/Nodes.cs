@@ -30,12 +30,7 @@ public class Nodes
             return;
         }
 
-        if (indexOfCommits.Count < 2)
-        {
-
-
-
-        }
+      
 
         Dictionary<string, string> firstCommit = File
             .ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", indexOfCommits[0])).Skip(2)
@@ -61,46 +56,83 @@ public class Nodes
         string PathB = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create()
             .ComputeHash(
                 Encoding.UTF8.GetBytes(nodeB))));
-        string commitA = File.ReadAllText(Path.Combine(pathA,"closed"));
-        string commitB = File.ReadAllText(Path.Combine(PathB, "closed"));
-        if (File.Exists(Path.Combine(pathA, "closed")) &&
-            File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeB))), "closed")))
         
+        if (File.Exists(Path.Combine(pathA, "closed")) &&
+            File.Exists(Path.Combine(PathB, "closed"))&&
+            File.Exists(Path.Combine(pathA,"PARNT"))&&
+                File.Exists(Path.Combine(PathB,"PARNT")))
+
         {
-            Dictionary<string,string> filesA = new();
+            
+            if (File.ReadLines(Path.Combine(pathA, "PARNT")).First() !=
+                File.ReadLines(Path.Combine(PathB, "PARNT")).First()) return;
+          string commitA = Path.GetFileName(File.ReadLines(Path.Combine(pathA,"closed")).First());
+          string commitB = Path.GetFileName(File.ReadLines(Path.Combine(PathB,"closed")).First());
+          Console.WriteLine(commitA);
+
+          
             Dictionary<string,string> files = new();
+            string nameOfParentNode=File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeA))), "PARNT")).First();
+            string messateOfParentNode =
+                File.ReadAllLines(Path.Combine(".PMVS", "nodes", nameOfParentNode, "files")).FirstOrDefault();
             foreach (var file in File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits",  commitA)))
             {
                 string[] parsed = file.Split(":");
                 if (parsed.Length < 2) continue;
-                filesA.Add(parsed[1],parsed[0]);
+                files.Add(parsed[1],parsed[0]);
                 
                 
             }
 
-            foreach (var file in File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",  commitB)))
+            foreach (var file in File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits",  commitB)))
             {
-                string[] parsed = file.Split(":");
+                string[] parsed = file.Split(":",2);
                 if (parsed.Length < 2) continue;
-                if (filesA.ContainsKey(parsed[0]))
+                if (files.ContainsKey(parsed[1]))
                 {
                   
-                    var mergedFile = Commits.MergeCommit(parsed[0],filesA[parsed[1]]);
+                    var mergedFile = Commits.MergeCommit(parsed[0],files[parsed[1]]);
                     List<byte> bytes = new();
                     foreach (var line in mergedFile)
                     {
                         bytes.AddRange(Encoding.UTF8.GetBytes(line));
                     }
-                    File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", Program.ByteArrayToString(SHA256.Create().ComputeHash(bytes.ToArray()))), mergedFile);
+
+                    string fileName=Program.ByteArrayToString(SHA256.Create().ComputeHash(bytes.ToArray()));
+                    File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", fileName), mergedFile);
+                    files.Remove(parsed[1]);
+                    
+                    files.Add(parsed[1],fileName);
                     
                 }
+                else
+                {
+                    files.Add(parsed[1],parsed[0]);
+                }
+                
             }
+            Console.WriteLine(files.Count);
+            string nameOfNewCommit = Commits.CreateCommit(new [] {"",$"Joining nodes {nodeA}, {nodeB}"});
+            List<string> newCommit = new();
+            File.WriteAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"files"),files.Keys.Prepend(messateOfParentNode));
+            Console.WriteLine(nameOfParentNode);
+            List<string> Files = new();
+            Files.Add(messateOfParentNode);
+            foreach (var file in files)
+            {
+                   newCommit.Add(file.Key+":"+file.Value);
+                   Files.Add(file.Key);
+            }
+            
+            File.WriteAllLines(Path.Combine(".PMVS","commits",nameOfNewCommit),newCommit);
+            File.WriteAllText(Path.Combine(".PMVS","nodes",nameOfParentNode,"index"),nameOfNewCommit);
+            File.WriteAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"files"),Files);
             
         }
         else
         {
             Console.WriteLine( Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeB))));
-            Console.WriteLine("your nodes aren`t closed");
+            Console.WriteLine("your nodes aren`t closed or dont have smae parent");
         }
     }
 
@@ -353,7 +385,7 @@ public class Nodes
                 File.WriteAllText(
                     Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
                         Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))), "files"),
-                    "");
+                    args[1]);
             }
             catch (Exception e)
             {
@@ -362,5 +394,6 @@ public class Nodes
 
             Console.WriteLine("Node created");
         }
+        
     }
 }
