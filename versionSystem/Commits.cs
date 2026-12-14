@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
+using Spectre.Console;
 
 namespace versionSystem;
 
@@ -204,32 +205,35 @@ public class Commits
     }
 
     public static string CreateCommit(string[] args)
-
     {
         string message = args[1];
 
         List<string> list = new();
+        //get last commit from actually node
         string prefix = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
             File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "index")).ToList()[^1];
+        //adding last commit and message in front of file representing new commit
         list.Add(prefix);
-
-
         list.Add(message);
 
 
-
+        //adding commit to index
         List<string> index = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "index")).ToList();
-
+        //checking if directory is exists
         if (!Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits"))) return null;
+        
+        //gets files for handling from actually node
         List<string> FilesToHandle = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
             File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "files")).ToList();
+        
+        //gets previous commits files
         Dictionary<string, string> previousCommit =
             File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prefix)).Select(p => p.Split(':', 2))
                 .Skip(2).ToDictionary(p => p[1], p => p[0]);
 
         foreach (string file in FilesToHandle)
         {
-            Console.WriteLine(file);
+            
             string name = Path.GetFileName(file);
             if (previousCommit.ContainsKey(file))
             {
@@ -315,6 +319,39 @@ public class Commits
 
     }
 
+    public static void LastCommitRecapitulation(string node)
+    {
+        string RealNodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(node))).ToLower();
+        string where = Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE");
+        string actuallNode = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", RealNodeName, "index"));
+        string prevCommit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", actuallNode, "index")).ElementAtOrDefault(^2);
+        if (prevCommit == null) return;
+        HashSet<string> CompareThis = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prevCommit)).ToHashSet();
+        HashSet<string> WithTHis = new();
+        string commit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", actuallNode, "index")).LastOrDefault();
+        int add = 0;
+        int removed = 0;
+        foreach(var file in File.ReadAllLines(Path.Combine(".PMVS","commits",commit)).ToList())
+        {
+            if (!CompareThis.Contains(file))
+            {
+                add++;
+                WithTHis.Add(file);
+                continue;
+            }
+            
+        }
+
+        foreach (var file in CompareThis.Except(WithTHis))
+        {
+            removed++;
+        }
+       var table = new Table();
+       table.AddColumn("Removed");
+       table.AddColumn("Added");
+       table.AddRow("[red]"+removed.ToString()+"[/]","[green]"+add.ToString()+"[/]");
+       AnsiConsole.Write(table);
+    }
     public static void LogHistory()
     {
         List<string> commitsList = Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")).ToList();

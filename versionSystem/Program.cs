@@ -208,6 +208,7 @@ public class Program
                                 --commit <"message">                                     Create commit with message you specify. Warning> message is then a name of commit.
                                 --NodesLog                                                Show you all nodes and relationships between each node.
                                 --closeNode   <node message>                             You are supposed to know node message.
+                                --CommitLog   <node>                                    Will show you log from last commit of this node.
                                 --merge   <file1> <file2>                               This is for nothing...for now...but you can try it. Create a diff file and normal file, and then, if the files have not same history, it will ask you what changes to keep and what lost.
                                 --diff <old file> <new file> <path>                     When you want to recovery file using diff file
                                 --remove                                                 Remove before initialized files.
@@ -231,6 +232,8 @@ public class Program
             case "--diff":
                 File.WriteAllLines(Path.Combine(args[3]), DiffFiles.CreateDiffFile(args[3], File.ReadAllLines(args[1]).ToList(),
                     File.ReadAllLines(args[2]).ToList())); break;
+            case "--CommitLog":
+                Commits.LastCommitRecapitulation(args[1]); break;
             case "--joinCommits":
                 Commits.JoinCommits(args[1], args[2]); break;
             case "--version": break;
