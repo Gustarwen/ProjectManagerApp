@@ -237,7 +237,7 @@ public class Commits
             string name = Path.GetFileName(file);
             if (previousCommit.ContainsKey(file))
             {
-             
+                if (!File.Exists(Path.Combine(file))) continue;
                 if (previousCommit[file].Substring(1) ==
                     Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
                 {
@@ -321,31 +321,26 @@ public class Commits
 
     public static void LastCommitRecapitulation(string node)
     {
-        string RealNodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(node))).ToLower();
+        string RealNodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(node)));
         string where = Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE");
-        string actuallNode = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", RealNodeName, "index"));
-        string prevCommit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", actuallNode, "index")).ElementAtOrDefault(^2);
+        string prevCommit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", RealNodeName, "index")).ElementAtOrDefault(^2);
         if (prevCommit == null) return;
-        HashSet<string> CompareThis = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prevCommit)).ToHashSet();
-        HashSet<string> WithTHis = new();
-        string commit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", actuallNode, "index")).LastOrDefault();
+        HashSet<string> CompareThis = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prevCommit)).Skip(2).ToHashSet();
+    
+        string commit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", RealNodeName, "index")).LastOrDefault();
+        if (commit == null || prevCommit == null) return;
+        HashSet<string> WithTHis =    File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commit)).Skip(2).ToHashSet();
         int add = 0;
         int removed = 0;
-        foreach(var file in File.ReadAllLines(Path.Combine(".PMVS","commits",commit)).ToList())
-        {
-            if (!CompareThis.Contains(file))
-            {
-                add++;
-                WithTHis.Add(file);
-                continue;
-            }
-            
-        }
-
+        //removed was file, that is in prev commit but not in commit
+        //added was file, that is in commit, but is not exists in prev commit
+        add = WithTHis.Except(CompareThis).Count();
+        removed = CompareThis.Except(WithTHis).Count();
         foreach (var file in CompareThis.Except(WithTHis))
         {
-            removed++;
+            Console.WriteLine(file);
         }
+        Console.WriteLine($"{removed} {add}");
        var table = new Table();
        table.AddColumn("Removed");
        table.AddColumn("Added");
