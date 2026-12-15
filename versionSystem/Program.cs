@@ -283,8 +283,10 @@ public class Program
     {
 
         // Status spinner for work
+       
  
         CommandDictionary(args);
+        Commits.AllCommitsHistory();
     }
     //
 }

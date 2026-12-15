@@ -4,7 +4,7 @@ using Spectre.Console;
 
 namespace versionSystem;
 
-public class Commits
+public partial class Commits
 {
     public static List<string> MergeCommit(string a, string b)
     {
@@ -67,8 +67,8 @@ public class Commits
             string[] newArgs = { args[2], args[3], args[4] };
             DiffFiles.RecoveryFile(File.ReadAllLines(args[2]).ToList(), File.ReadAllLines(args[3]).ToList());
         }
-    }
-    private static void CommitsFindFiles(string[] files, string pathOrigin, string path, List<string> filesPaths)
+    } 
+    public void CommitsFindFiles(string[] files, string pathOrigin, string path, List<string> filesPaths)
     {
         if (Path.GetFullPath(path) == Path.GetFullPath(Path.Combine(Program.ProjectRoot, ".PMVS"))) return;
         List<string> index = Directory.GetFiles(Path.Combine(Program.ProjectRoot, ".PMVS", "objects")).ToList();
@@ -94,7 +94,21 @@ public class Commits
 
 
     }
+    
+    public static List<string> AllCommitsHistory()
+    {
+        List<string> commits = new();
+        string actuallcommit =File.ReadLines( Path.Combine(".PMVS","nodes",File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")),"index")).LastOrDefault();
+        while (actuallcommit!="init"&&actuallcommit!=null)
+        {
+            Console.WriteLine(actuallcommit);
+            commits.Add(actuallcommit);
+            actuallcommit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", actuallcommit))
+                .ElementAtOrDefault(0);
 
+        }
+        return commits;
+    }
     public static void CommitRecovery(string commitName)
     {
 
