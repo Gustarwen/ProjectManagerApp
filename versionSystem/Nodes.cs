@@ -195,7 +195,7 @@ public class Nodes
         return finishCommit;
     }
 
-    public static void RecursiveLogHistory(string rootOf, int layer, List<string> allNodes, List<bool> drawLine = null)
+    public static void RecursiveLogHistory(string name,string rootOf, int layer, List<string> allNodes, List<bool> drawLine = null)
     {
         if (drawLine == null)
         {
@@ -230,11 +230,11 @@ public class Nodes
 
         if (layer > 0)
         {
-            final_text += "|_> " + rootOf;
+            final_text += "|_> " + name;
         }
         else
         {
-            final_text += rootOf;
+            final_text += name;
         }
 
         Console.WriteLine(final_text);
@@ -244,16 +244,16 @@ public class Nodes
         foreach (var node in allNodes.Where(p =>
                      File.ReadAllText(Path.Combine(".PMVS", "nodes", p, "PARNT")) == rootOf))
         {
-
+            string nameOf = File.ReadLines(Path.Combine(".PMVS", "nodes", node, "files")).First();
 
             if (node == allNodes.Where(p => File.ReadAllText(Path.Combine(".PMVS", "nodes", p, "PARNT")) == rootOf)
                     .Last())
             {
-                RecursiveLogHistory(Path.GetFileName(node), layer + 1, allNodes, new List<bool>(drawLine) { false });
+                RecursiveLogHistory(nameOf,Path.GetFileName(node), layer + 1, allNodes, new List<bool>(drawLine) { false });
             }
             else
             {
-                RecursiveLogHistory(Path.GetFileName(node), layer + 1, allNodes, new List<bool>(drawLine) { true });
+                RecursiveLogHistory(nameOf,Path.GetFileName(node), layer + 1, allNodes, new List<bool>(drawLine) { true });
             }
         }
 

@@ -6,6 +6,7 @@ namespace versionSystem;
 
 public partial class Commits
 {
+    //wh
     public static List<string> MergeCommit(string a, string b)
     {
         int isSameHistory = DiffFiles.IsSameHistory(a, b);
@@ -13,6 +14,7 @@ public partial class Commits
         if (isSameHistory == 1)
         {
             return File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a)).ToList();
+            return new();
         }
 
         else if (isSameHistory == -1)
@@ -358,7 +360,7 @@ public partial class Commits
        var table = new Table();
        table.AddColumn("Removed");
        table.AddColumn("Added");
-       table.AddRow("[red]"+removed.ToString()+"[/]","[green]"+add.ToString()+"[/]");
+      table.AddRow("[red]"+removed.ToString()+"[/]","[green]"+add.ToString()+"[/]");
        AnsiConsole.Write(table);
     }
     public static void LogHistory()
@@ -371,7 +373,7 @@ public partial class Commits
         }
 
         commitsList.Remove(rootList);
-        Nodes.RecursiveLogHistory(rootList, 0, commitsList.Where(p => File.Exists(Path.Combine(p, "PARNT"))).ToList());
+        Nodes.RecursiveLogHistory("init",rootList, 0, commitsList.Where(p => File.Exists(Path.Combine(p, "PARNT"))).ToList());
         Console.ForegroundColor = ConsoleColor.White;
     }
 }
