@@ -118,6 +118,7 @@ public class Program
 
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS"));
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "objects"));
+            File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "objects","files"),"");
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "commits"));
 
             Directory.CreateDirectory(Path.Combine(ProjectRoot, ".PMVS", "nodes"));
@@ -136,6 +137,49 @@ public class Program
     public static void CopyDirectory(string node, string source, string target)
     
     {
+        
+        if (!Directory.Exists(Path.GetRelativePath(ProjectRoot,source)))
+        {
+            if(File.Exists(Path.Combine(Path.GetRelativePath(ProjectRoot,source))))
+            {
+                try
+                {
+                    
+                    Console.WriteLine("existuje soubor");
+                    string[] fileName =
+                    {
+                        BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(Path.GetRelativePath(ProjectRoot,source)))).Replace("-", "")
+                            .ToLowerInvariant()
+                    };
+                    if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
+                    {
+                        List<string> newObject = new();
+                        File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){Path.GetRelativePath(ProjectRoot,Path.GetRelativePath(ProjectRoot,source))});
+                        newObject.AddRange(File.ReadAllLines(Path.GetRelativePath(ProjectRoot,source),Encoding.UTF8));
+                        File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject);
+
+                    }
+
+                    List<string> contentOfFiles =
+                        File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
+                    if (!contentOfFiles.Contains(source)) contentOfFiles.Add(source);
+                    File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files"), contentOfFiles);
+                    Console.WriteLine("File " + source + " was added.");
+
+
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"file {source} can't be added bcs:{e.Message} {e.StackTrace}");
+                }
+
+                return;
+            }
+            else
+            {
+                return;
+            }
+        }
         foreach (string file in Directory.GetFiles(source))
         {
             Console.WriteLine(file);
@@ -150,7 +194,7 @@ public class Program
                 {
                     List<string> newObject = new();
                     newObject.Add(file);
-                    newObject.AddRange(File.ReadAllLines(file));
+                    newObject.AddRange(File.ReadAllLines(file,Encoding.UTF8));
                     File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject);
 
                 }
