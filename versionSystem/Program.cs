@@ -145,7 +145,7 @@ public class Program
                 try
                 {
                     
-                    Console.WriteLine("existuje soubor");
+                    
                     string[] fileName =
                     {
                         BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(Path.GetRelativePath(ProjectRoot,source)))).Replace("-", "")
@@ -153,13 +153,13 @@ public class Program
                     };
                     if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
                     {
-                        List<string> newObject = new();
+                        List<byte> newObject = new();
                         File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){Path.GetRelativePath(ProjectRoot,Path.GetRelativePath(ProjectRoot,source))});
-                        newObject.AddRange(File.ReadAllLines(Path.GetRelativePath(ProjectRoot,source),Encoding.UTF8));
-                        File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject);
+                        newObject.AddRange(File.ReadAllBytes(Path.GetRelativePath(ProjectRoot,source)));
+                        File.WriteAllBytes(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject.ToArray());
 
                     }
-
+                        
                     List<string> contentOfFiles =
                         File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
                     if (!contentOfFiles.Contains(source)) contentOfFiles.Add(source);
@@ -192,10 +192,10 @@ public class Program
                 };
                 if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
                 {
-                    List<string> newObject = new();
-                    newObject.Add(file);
-                    newObject.AddRange(File.ReadAllLines(file,Encoding.UTF8));
-                    File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject);
+                    List<byte> newObject = new();
+                    File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){Path.GetRelativePath(ProjectRoot,Path.GetRelativePath(ProjectRoot,source))});
+                    newObject.AddRange(File.ReadAllBytes(file));
+                    File.WriteAllBytes(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject.ToArray());
 
                 }
 
@@ -330,7 +330,7 @@ public class Program
        
  
         CommandDictionary(args);
-        Commits.AllCommitsHistory();
+ 
     }
     //
 }

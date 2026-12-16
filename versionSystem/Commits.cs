@@ -150,8 +150,8 @@ public partial class Commits
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Program.ProjectRoot, DecodeFile[1])));
             if (DecodeFile[0][0] == 'o')
             {
-                File.WriteAllLines(Path.Combine(Program.ProjectRoot, DecodeFile[1]),
-                    File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", DecodeFile[0])).Skip(1));
+                File.WriteAllBytes(Path.Combine(Program.ProjectRoot, DecodeFile[1]),
+                    File.ReadAllBytes(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", DecodeFile[0])).ToArray());
             }
             else
             {

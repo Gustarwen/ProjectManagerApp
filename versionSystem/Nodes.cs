@@ -270,9 +270,9 @@ public class Nodes
        
         List<string> First = DiffFiles.BackTraceFile(filepath1);
         List<string> Second = DiffFiles.BackTraceFile(filepath2);
-        List<string> Original = File.ReadAllLines(originalFile).Skip(1).ToList();
-        List<string> FirstDiff = DiffFiles.CreateDiffFile(Path.GetFileName(filepath1), Original, DiffFiles.BackTraceFile(filepath1)).Skip(1).ToList();
-        List<string> SecondDiff = DiffFiles.CreateDiffFile(Path.GetFileName(filepath2), Original, DiffFiles.BackTraceFile(filepath2)).Skip(1).ToList();
+        List<string> Original = File.ReadAllLines(originalFile).ToList();
+        List<string> FirstDiff = DiffFiles.CreateDiffFile(Path.GetFileName(filepath1), Original, DiffFiles.BackTraceFile(filepath1)).ToList();
+        List<string> SecondDiff = DiffFiles.CreateDiffFile(Path.GetFileName(filepath2), Original, DiffFiles.BackTraceFile(filepath2)).ToList();
        
 
         //prosim te... vrat se potom sem...tady to dodelej.
