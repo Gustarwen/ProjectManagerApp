@@ -7,7 +7,7 @@
         SystemDecorations="None"
         x:Class="ProjectManager.Views.NodeView"
         Title="NodeView">
-
+<!--hello-->
     <Border Margin="10" Background="Blue" CornerRadius="20" MinWidth="100" MinHeight="390" >
         <Grid ColumnDefinitions="* * *" HorizontalAlignment="Center"  ColumnSpacing="30">
             <Button x:Name="File" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> Add File</Button>

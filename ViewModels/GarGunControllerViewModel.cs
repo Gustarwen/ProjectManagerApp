@@ -6,6 +6,6 @@ public class GarGunControllerViewModel : ViewModelBase
 {
     public GarGunControllerViewModel()
     {
-    
+    //yes
     }
 }
