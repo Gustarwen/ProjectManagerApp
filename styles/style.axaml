@@ -1,0 +1,163 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Design.PreviewWith>
+        <Border Padding="20">
+           <Border Classes="question">
+               <TextBlock Classes="question" Text="Hello"></TextBlock>
+           </Border>
+          
+            <!-- Add Controls for Previewer Here -->
+          
+        </Border>
+    </Design.PreviewWith>
+    <!--window-->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource BackgroundLinearGradient}"></Setter>
+        <Setter Property="Opacity" Value="1"></Setter>
+    </Style>
+    <!--normal button-->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{DynamicResource redone}"></Setter>
+        <Setter Property="Foreground" Value="white"></Setter>
+    </Style>
+    <!--accept default button-->
+    <Style Selector="Button.accept">
+        <Setter Property="Background" Value="{DynamicResource greenone}"></Setter>
+        <Setter Property="Foreground" Value="white"></Setter>
+    </Style>
+ 
+<!--hover-->
+        <!--normalni hover pro button-->
+  <Style Selector="Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource redone}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource redfour}"></Setter>
+      <Setter Property="BorderThickness" Value="1"></Setter>
+      
+  </Style>
+        <!--hover pro accept button-->
+        <Style Selector="Button.accept:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource greenone}"></Setter>
+            <Setter Property="BorderBrush" Value="{DynamicResource greenfour}"></Setter>
+            <Setter Property="BorderThickness" Value="1"></Setter>
+        </Style>
+    
+    <!--colors-->
+    
+                <!--red-->
+    <Style Selector="Button.red">
+        <Setter Property="Background" Value="{DynamicResource RedOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource RedFour}"></Setter>
+    </Style>
+    <Style Selector="Button.red:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource RedOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource RedFive}"></Setter>
+        <Setter Property="BorderThickness" Value="1"></Setter>
+        <Setter Property="Foreground" Value="white"></Setter>
+      
+    </Style>
+            <!--green-->
+    <Style Selector="Button.green">
+        <Setter Property="Background" Value="{DynamicResource GreenOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource GreenFour}"></Setter>
+    </Style>
+    <Style Selector="Button.green:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GreenOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource GreenFive}"></Setter>
+        <Setter Property="BorderThickness" Value="1"></Setter>
+        <Setter Property="Foreground" Value="white"></Setter>
+      
+    </Style>
+            <!--blue-->
+    <Style Selector="Button.blue">
+        <Setter Property="Background" Value="{DynamicResource BlueOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource BlueFour}"></Setter>
+
+    </Style>
+    
+    <Style Selector="Button.blue:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource BlueOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource BlueFive}"></Setter>
+        <Setter Property="Foreground" Value="white"></Setter>
+        <Setter Property="BorderThickness" Value="1"></Setter>
+      
+    </Style>
+    <!--definice question-->
+    <Style Selector="TextBlock.question">
+        <Setter Property="Foreground" Value="Gray"></Setter>
+    </Style>
+
+    <Style Selector="Border.question">
+        <Setter Property="BorderBrush" Value="{DynamicResource redfour}"></Setter>
+        <Setter Property="BorderThickness" Value="2" ></Setter>
+        <Setter Property="Padding" Value="4"></Setter>
+        <Setter Property="CornerRadius" Value="3"></Setter>
+        <Setter Property="Margin" Value="4"></Setter>
+    </Style>
+    <!--normalni textblock-->
+    <Style Selector="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"></Setter>
+    </Style>
+    <!--definice answer-->
+    <Style Selector="TextBlock.answer">
+        <Setter Property="Foreground" Value="White"></Setter>
+        
+    </Style>
+    <!--definice header-->
+    
+    <Style Selector="TextBlock.header">
+        <Setter Property="FontSize" Value="100"></Setter>
+    </Style>
+    <Style Selector="Border">
+        <Setter Property="BorderBrush" Value="Transparent"></Setter>
+        
+        <Setter Property="BorderThickness" Value="10"></Setter>
+        <Setter Property="CornerRadius" Value="10"></Setter>
+        <Setter Property="Transitions">
+            
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.5"></BrushTransition>
+            </Transitions>
+            
+        </Setter>
+    </Style>
+    <Style Selector="Border.finished">
+        <Setter Property="BorderBrush" >
+            <LinearGradientBrush EndPoint="100% 0%" StartPoint="0% 0%">
+                <GradientStop Color="{DynamicResource GreenOne}" Offset="0"></GradientStop>
+                <GradientStop Color="{DynamicResource GreenTwo}" Offset="1"></GradientStop>
+            </LinearGradientBrush>
+        </Setter>
+       
+    </Style>
+    <!--definice answer-->
+    
+    <Style Selector="Border.answer">
+        <Setter Property="BorderBrush" Value="{DynamicResource redthree}"></Setter>
+        <Setter Property="BorderThickness" Value="2" ></Setter>
+        <Setter Property="Padding" Value="4"></Setter>
+        <Setter Property="CornerRadius" Value="3"></Setter>
+        <Setter Property="Margin" Value="4"></Setter>
+    </Style>
+            <!--orange-->
+    <Style Selector="Button.orange">
+        <Setter Property="Background" Value="{DynamicResource OrangeOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource OrangeFour}"></Setter>
+    </Style>
+    <Style Selector="Button.orange:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource OrangeOne}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource OrangeFour}"></Setter>
+        <Setter Property="BorderThickness" Value="1"></Setter>
+        <Setter Property="Foreground" Value="white"></Setter>
+      
+    </Style>
+    
+    <Style Selector="ProgressBar">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Value" Duration="0:0:0.5" Easing="CubicEaseOut"></DoubleTransition>
+            </Transitions>
+        </Setter>
+    </Style>
+<!-- Add Styles Here -->
+    
+</Styles>

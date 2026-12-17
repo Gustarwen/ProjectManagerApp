@@ -1,0 +1,21 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="200"
+        CornerRadius="10"
+        SystemDecorations="BorderOnly"
+        x:Class="ProjectManager.Views.Windows.IssueWindow"
+        Background="#b91c1c"
+        Title="IssueWindow">
+    <Grid RowDefinitions="* 2*">
+    <Border Grid.Row="1" Padding="10 0" Background="#fca5a5" Margin="0 20">
+    <Grid   RowDefinitions="Auto Auto" HorizontalAlignment="Stretch" VerticalAlignment="Center" >
+       <TextBlock TextWrapping="Wrap" Foreground="#450a0a" >I am  sorry, but GarGun have some issues for now. Can you report this issue on my Discord?</TextBlock>
+       <TextBlock Grid.Row="1" Foreground="#450a0a">Please, report this issue:</TextBlock>
+       
+   </Grid>
+    </Border>
+        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#fef2f2" FontSize="40" >I am sorry</TextBlock>
+    </Grid>
+</Window>

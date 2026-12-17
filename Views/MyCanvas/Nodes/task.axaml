@@ -1,0 +1,34 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="ProjectManager.Views.task"
+             
+             xmlns:vm="clr-namespace:ProjectManager.ViewModels"
+             x:DataType="vm:taskViewModel">
+    <Grid  Height="50" Width="150" Background="Transparent"  x:Name="Interactor">
+        <Border BorderBrush="#3a0ca3" BorderThickness="2" Background="#4895ef"/>
+        <TextBlock FontWeight="Bold" Foreground="white" TextAlignment="Center" VerticalAlignment="Center" x:Name = "Name"/>
+        
+        <Grid.ContextFlyout>
+          
+            <MenuFlyout  >
+                
+                <MenuItem Header="Import file..."   />
+                <MenuItem Header="Connect onto other..."  x:Name="ConnectButton" />
+                <MenuItem Header="Mark as Issue"   x:Name="MarkAsIssue" />
+                <MenuItem Header="Mark as Milestone" x:Name="MarkMilestone"   />
+                <MenuItem Header="Mark as Finished" x:Name = "Accept"  />
+                <Separator/>
+                <MenuItem Header="Open"          />
+                <MenuItem Header="Create" x:Name="Add"></MenuItem>
+                <MenuItem Header="Delete"      x:Name="Delete"   />
+                <MenuItem Header="Go On This Node" x:Name="NodeTransformation"   />
+            </MenuFlyout>
+        </Grid.ContextFlyout>
+           
+       
+    </Grid>
+
+</UserControl>

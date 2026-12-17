@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="200" d:DesignHeight="50"
+             x:Class="ProjectManager.Views.controls.UiElements.files">
+        <Border Background="Gray" MinHeight="50" MinWidth="25">
+            <Grid ColumnDefinitions="Auto * *" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <TextBlock Grid.Column="1" Text="FileNames" Foreground="Black" x:Name="FileName" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
+                    
+                </TextBlock>
+                
+            </Grid>
+        </Border>
+</UserControl>

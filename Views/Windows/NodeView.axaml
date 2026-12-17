@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        CornerRadius="20"
+        SystemDecorations="None"
+        x:Class="ProjectManager.Views.NodeView"
+        Title="NodeView">
+
+    <Border Margin="10" Background="Blue" CornerRadius="20" MinWidth="100" MinHeight="390" >
+        <Grid ColumnDefinitions="* * *" HorizontalAlignment="Center"  ColumnSpacing="30">
+            <Button x:Name="File" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> Add File</Button>
+            <Button x:Name="Create" Grid.Column="0" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> Create Commit</Button>
+            
+            <Button x:Name="Close" Grid.Column="2" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> CloseNode</Button>
+
+        </Grid>
+        
+    </Border>
+
+
+</Window>
