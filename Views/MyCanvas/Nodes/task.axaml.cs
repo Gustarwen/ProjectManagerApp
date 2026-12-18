@@ -23,16 +23,7 @@ public partial class task : UserControl
         Accept.Command = viewmodel.AcceptCommand;
         Accept.CommandParameter = viewmodel;
         Accept.CommandParameter = Data;
-        Interactor.PointerPressed += (a,v) =>
-        {
-            var point = v.GetCurrentPoint(Interactor);
-
-            if (v.Properties.IsLeftButtonPressed)
-            {
-                var dialog = new NodeView(data);
-                dialog.Show();
-            }
-        };
+      
         viewmodel.Finished = Data.Finished;
         NodeTransformation.Click += (a, v) =>
         {
@@ -44,7 +35,16 @@ public partial class task : UserControl
         MarkMilestone.CommandParameter = Data;
         MarkAsIssue.Command = viewmodel.MarkAsIssueCommand;
         MarkAsIssue.CommandParameter = Data;
-        
+        Interactor.PointerPressed += (a,v) =>
+        {
+            var point = v.GetCurrentPoint(Interactor);
+
+            if (v.Properties.IsLeftButtonPressed)
+            {
+                GarGunNode node = new GarGunNode(data);
+                node.Show();
+            }
+        };
     }
     ~task()
     {

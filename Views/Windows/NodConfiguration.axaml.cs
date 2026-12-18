@@ -42,7 +42,7 @@ public partial class NodConfiguration : Window
             data.Date = MyDatePicker.SelectedDate;
             data.Id = selectedTask.Id;
             string actuallPath = Directory.GetCurrentDirectory();
-            Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",selectedTask.ProjectName));
+            Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",DataBaseController.Projectrepositroy.Query().Where(p=>p.Id == selectedTask.ProjectId).Execute().Select(p=>p.Name).ToList().FirstOrDefault()));
             string parent = DataBaseController.Taskrepository.Query().Where(p => p.Id == selectedTask.ParentId)
                 .Execute().ToList().Select(p => p.Name).FirstOrDefault();
             

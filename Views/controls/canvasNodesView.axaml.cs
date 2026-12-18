@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
@@ -12,7 +11,6 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using ProjectManager.DataTemplates;
 using ProjectManager.ViewModels;
-using ProjectManager.Views;
 
 namespace ProjectManager.Views;
 
@@ -42,9 +40,7 @@ public partial class CanvasNodesView : UserControl
     private List<ProjectData> currentData = new List<ProjectData>();
     private CanvasNodesViewModel viewModel;
     private Matrix originalMatrix = new Matrix();
-    
     public List<MainProjectData> Roots = new();
-    
     public List<MainProjectData> Joined;
 
     private int _addPositionToNodes(ProjectData firstData, double vrstva)
@@ -295,8 +291,7 @@ public void createMap(ProjectData firstData)
            
         }
     }
-
-    private Polyline generateLine(Point a, Point b, Point c, Point d)
+private Polyline generateLine(Point a, Point b, Point c, Point d)
     {
         Polyline polyline = new();
         polyline.Points.Add(a);
@@ -320,7 +315,6 @@ public void createMap(ProjectData firstData)
         polyline.Points.Add(d);
         return polyline;
     }
-
 private void renderSpecialNode(MainProjectData node)
     {
 
@@ -377,7 +371,6 @@ private void renderSpecialNode(MainProjectData node)
 
 
     }
-
 private void _renderNodes(ProjectData node)
 {
     
@@ -461,12 +454,6 @@ private void _renderNodes(ProjectData node)
             renderSpecialNode(special);
         }
     }
-
-
-
-
-
-
     private void OnPointerPressed(object sender, PointerPressedEventArgs e)
     {
         var pointerProperties = e.GetCurrentPoint(Container).Properties;
@@ -483,8 +470,6 @@ private void _renderNodes(ProjectData node)
             e.Pointer.Capture(Container);
         }
     }
-
-
     private void OnPointerMoved(object sender, PointerEventArgs e)
     {
         if (_pan)
@@ -501,19 +486,12 @@ private void _renderNodes(ProjectData node)
         }
         
     }
-
-
     private void OnPointerReleased(object sender, PointerReleasedEventArgs e)   
     {
         
         _pan = false;
         e.Pointer.Capture(null);
     }
-
-  
-   
-  
-
     private void OnWheelChanged(object sender, PointerWheelEventArgs e)
     {
         e.Handled = true;
@@ -548,7 +526,6 @@ private void _renderNodes(ProjectData node)
         offsetY = m.M32;
 
     }
-
     private void InitializeRoots()
     {
         Roots.Clear();
@@ -558,7 +535,6 @@ private void _renderNodes(ProjectData node)
             Roots.Add(new MainProjectData(root));
         }
     }
-
     public  void onUpdate()
     {
         viewModel.OnUpdateFunction();
@@ -607,7 +583,6 @@ private void _renderNodes(ProjectData node)
         Update?.Invoke();
 
     }
-
     private void ProgressBarAnimation(ProgressBar bar, double value)
     {
         

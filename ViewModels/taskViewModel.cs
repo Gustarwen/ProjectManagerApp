@@ -58,7 +58,7 @@ public partial class taskViewModel :ViewModelBase
     [RelayCommand]
     private void Interaction(ProjectData data)
     {
-        var dialog = new NodeView(data);
+        var dialog = new GarGunNode(data);
         dialog.Show();
         
     }

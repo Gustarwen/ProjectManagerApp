@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -9,12 +10,15 @@ using versionSystem;
 
 namespace ProjectManager.Views;
 
-public partial class NodeView : Window
+public partial class NodeView : UserControl
 {
+    
     private void CreateCommit(string data)
     {
         string CurrentDictionary = Directory.GetCurrentDirectory();
         Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",data));
+        versionSystem.Program.ProjectRoot =
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager", data);
         versionSystem.Commits.CreateCommit(new[] { "", "randomName" });
         Directory.SetCurrentDirectory(CurrentDictionary);
         
@@ -59,23 +63,24 @@ public partial class NodeView : Window
         
         
     }
-    
+
     
     public NodeView(ProjectData data)
     {
-        
+        string projectName = DataBaseController.Projectrepositroy.Query().Where(p => p.Id == data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault();
+        Nodes.CreateNode(new []{"",data.Name});
         InitializeComponent();
         Close.Click += (a, v) =>
         {
-            CloseNode(data.Name);
+            CloseNode(projectName);
         };
         File.Click += (a, v) =>
         {
-            AddFiles(data.Name);
+            AddFiles(projectName);
         };
         Create.Click += (a, v) =>
         {
-            CreateCommit(data.Name);
+            CreateCommit(projectName);
         };
 
 

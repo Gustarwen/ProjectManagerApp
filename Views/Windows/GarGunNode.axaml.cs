@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
@@ -12,15 +12,14 @@ using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using ProjectManager.DataTemplates;
 using ProjectManager.Views.controls.UiElements;
-using SkiaSharp;
 using versionSystem;
 
-namespace ProjectManager.Views;
+namespace ProjectManager.Views.Windows;
 
-public partial class GarGunControllerView : UserControl
+public partial class GarGunNode : Window
 {
-    private Window rootWindow;
-
+    private string dirOnDestruct;
+    private ProjectData data;
     private async void OpenExplorer()
     {
         var top = TopLevel.GetTopLevel(this);
@@ -31,37 +30,34 @@ public partial class GarGunControllerView : UserControl
         });
         foreach (var file in files)
         {
-           Nodes.AddFiles(new(){"",file.Name});
+            Nodes.AddFiles(new(){"",file.Name});
         }
           
         
     }
-    
-    
-
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs exception)
+     protected override void OnOpened(EventArgs exception)
     {
-        base.OnAttachedToVisualTree(exception);
-         rootWindow = this.FindAncestorOfType<Window>();
+        base.OnOpened(exception);
+        
+         if (data.ProjectName == null)
+         {
+             Console.WriteLine("there is nothing like data");
+         }
          try
          {
              
-             if (rootWindow == null)
-             {
-                 Console.WriteLine("Couldn't find Window");
-                
-             }
-            
-            
-        
+             Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",DataBaseController.Projectrepositroy.Query().Where(p=>p.Id==data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault()));
+             versionSystem.Program.ProjectRoot =
+                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",
+                     DataBaseController.Projectrepositroy.Query().Where(p=>p.Id==data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault());
+             
              string finalText = "";
-
              foreach (var commit in versionSystem.Commits.AllCommitsHistory())
              {
                  TextBlock block = new();
                  block.Text = ">";
                  Commits.Children.Add(block);
-                 var data = new DataTransfer();
+                 var transfer = new DataTransfer();
                 
                  Border border = new Border()
                  {
@@ -85,9 +81,9 @@ public partial class GarGunControllerView : UserControl
                 
                  button.Click += (s, e) =>
                  {
-                     data.Add(DataTransferItem.CreateText(commit));
-                     var clipboard = rootWindow.Clipboard; 
-                     clipboard.SetDataAsync(data);
+                     transfer.Add(DataTransferItem.CreateText(commit));
+                     var clipboard = this.Clipboard; 
+                     clipboard.SetDataAsync(transfer);
                      
                  };
                 
@@ -104,28 +100,28 @@ public partial class GarGunControllerView : UserControl
                  
              }
              Console.WriteLine(Commits.Children.Count);
-          
-            
-            
          }
          catch (Exception e)
          {
              Console.WriteLine(e);
          }
-         
     }
-
-    public string dirOnDestruct; 
-    public GarGunControllerView(ProjectManager.DataTemplates.ProjectData project)
+ public GarGunNode(ProjectData data)
     {
-        dirOnDestruct = Directory.GetCurrentDirectory();
+        this.data = data;
+        string projectName = DataBaseController.Projectrepositroy.Query().Execute().Where(p => p.Id == data.ProjectId).FirstOrDefault().Name;
 
-        
+    dirOnDestruct = Directory.GetCurrentDirectory();
+       Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",projectName));
+       versionSystem.Program.ProjectRoot =
+           Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",
+               projectName);
         InitializeComponent();
-        //tady přidej files, ktere jsou handlovane pomoci GarGun a commits, logicky sem přidej i možnost přidávat a ubírat files...
-        
-        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",project.ProjectName));
-        NodeView view = new NodeView(project);
+                
+
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",
+                projectName);
+        NodeView view = new NodeView(data);
         Grid.SetRow(view,1);
         Grid.SetColumnSpan(view, 2);
         Grid.SetColumn(view,0);
@@ -133,8 +129,7 @@ public partial class GarGunControllerView : UserControl
         try
         {
          
-            foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes",
-                         File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files"))
+            foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files"))
                     )
             {
                 files files = new();
@@ -152,14 +147,7 @@ public partial class GarGunControllerView : UserControl
             Console.WriteLine(e);
         }
 
-        
-        Add.Click +=(a,v)=> OpenExplorer();
-        
-    }
 
-    ~GarGunControllerView()
-    {
-        Directory.SetCurrentDirectory(dirOnDestruct);
-
+        Add.Click += (a, v) => OpenExplorer();
     }
 }
