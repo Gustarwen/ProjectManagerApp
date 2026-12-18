@@ -103,6 +103,7 @@ public partial class Commits
         string actuallcommit =File.ReadLines( Path.Combine(Program.ProjectRoot,".PMVS","nodes",File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")),"index")).LastOrDefault();
         while (actuallcommit!="init"&&actuallcommit!=null)
         {
+            
             Console.WriteLine(actuallcommit);
             commits.Add(actuallcommit);
             actuallcommit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", actuallcommit))
