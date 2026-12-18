@@ -100,7 +100,7 @@ public partial class Commits
     public static List<string> AllCommitsHistory()
     {
         List<string> commits = new();
-        string actuallcommit =File.ReadLines( Path.Combine(".PMVS","nodes",File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")),"index")).LastOrDefault();
+        string actuallcommit =File.ReadLines( Path.Combine(Program.ProjectRoot,".PMVS","nodes",File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")),"index")).LastOrDefault();
         while (actuallcommit!="init"&&actuallcommit!=null)
         {
             Console.WriteLine(actuallcommit);
