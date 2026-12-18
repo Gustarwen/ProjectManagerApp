@@ -8,7 +8,7 @@ public class Nodes
 {
     public static void AddFiles(List<string> path)
     {
-        
+
        
         Program.CopyDirectory(File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), path[1],
             Path.Combine(Program.ProjectRoot, ".PMVS", "objects"));
@@ -71,6 +71,21 @@ public class Nodes
 
     }
 
+    public static bool IsNodeExists(string nodeName)
+    {
+        string realNodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName)));
+        foreach (var directory in Directory.GetDirectories(Program.ProjectRoot))
+        {
+            if (File.ReadLines(Path.Combine(directory,"nodes",realNodeName, "files")).FirstOrDefault() == nodeName)
+            {
+                return true;
+            }
+            
+        }
+        Console.WriteLine("This node is not exists");
+        return false;
+    }
+    
     public static void JoinNodes(string nodeA, string nodeB)
     {
         string pathA = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create()
