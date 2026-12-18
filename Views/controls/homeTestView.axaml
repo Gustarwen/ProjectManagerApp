@@ -6,7 +6,7 @@
              x:Class="ProjectManager.Views.homeTestView"
              xmlns:local = "clr-namespace:ProjectManager.Views" Padding="10">
 
-    <Grid RowDefinitions="Auto 3* 2*" Background="White" ClipToBounds="True" MinWidth="300">
+    <Grid RowDefinitions="Auto 3* 2*" Background="#eff6ff" ClipToBounds="True" MinWidth="300">
         <!-- welcome sign -->
         <Viewbox  Stretch="Uniform" Width="300">
             <TextBlock TextAlignment="Center" x:Name="welcome" > Good Morning</TextBlock>

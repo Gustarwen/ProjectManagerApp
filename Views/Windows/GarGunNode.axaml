@@ -5,11 +5,12 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ProjectManager.Views.Windows.GarGunNode"
         Title="GarGunNode">
-    <Border HorizontalAlignment="Stretch" Padding="10" VerticalAlignment="Stretch" CornerRadius="20" Background="#a5f3fc">
-        <Grid ColumnDefinitions="2* 2* *" RowDefinitions="3* *" x:Name="Grid">
-            <Border Grid.Column="0" Margin="5" CornerRadius="20" Background="#083344">
+    
+    <Border HorizontalAlignment="Stretch" Padding="10" VerticalAlignment="Stretch" CornerRadius="20" Background="#60a5fa">
+        <Grid ColumnDefinitions="* *" RowDefinitions="3* *" x:Name="Grid">
+            <Border Grid.Column="0" Margin="5" CornerRadius="20" Background="#dbeafe">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock Foreground="#a5f3fc" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Commits</TextBlock>
+                    <TextBlock Foreground="#1e40af" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Commits</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <StackPanel  x:Name="Commits" HorizontalAlignment="Stretch">
                                     
@@ -18,9 +19,9 @@
                             
                 </Grid>
             </Border>
-            <Border Grid.Column="1" CornerRadius="20" Margin="5" Background="#083344">
+            <Border Grid.Column="1" CornerRadius="20" Margin="5" Background="#dbeafe">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock  Foreground="#a5f3fc" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
+                    <TextBlock  Foreground="#1e40af" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <StackPanel  x:Name="Files" HorizontalAlignment="Stretch">
                                     
@@ -29,7 +30,6 @@
                             
                 </Grid>
             </Border>
-            <Button Grid.Column="2" Width="20" Height="20" x:Name="Add">+</Button>
         </Grid>
     </Border>
 </Window>
