@@ -129,8 +129,7 @@ public partial class GarGunNode : Window
         try
         {
          
-            foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files"))
-                    )
+            foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files")))
             {
                 files files = new();
                 files.FileName.Text = file;

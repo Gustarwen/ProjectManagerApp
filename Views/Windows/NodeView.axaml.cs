@@ -1,88 +1,79 @@
 using System;
 using System.IO;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ProjectManager.DataTemplates;
+using Svg;
 using versionSystem;
 
 namespace ProjectManager.Views;
 
 public partial class NodeView : UserControl
 {
+    private string ProjectName;
+    private string DirectoryFromStart;
     
-    private void CreateCommit(string data)
-    {
-        string CurrentDictionary = Directory.GetCurrentDirectory();
-        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",data));
-        versionSystem.Program.ProjectRoot =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager", data);
-        versionSystem.Commits.CreateCommit(new[] { "", "randomName" });
-        Directory.SetCurrentDirectory(CurrentDictionary);
-        
-        
-        
-    }
 
-    private void CloseNode(string data)
+    private async void AddFile(object? sender, RoutedEventArgs e)
     {
-        string CurrentDictionary = Directory.GetCurrentDirectory();
-        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", data));
-        versionSystem.Nodes.CloseNode(data);
-        Directory.SetCurrentDirectory(CurrentDictionary);
-    }
-    private async void AddFiles(string data)
-    {
-        string CurrentDictionary = Directory.GetCurrentDirectory();
-        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",data));
         var top = TopLevel.GetTopLevel(this);
-       var thisFiles = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions());
-       foreach (var file in thisFiles)
-       {
-           versionSystem.Nodes.AddFiles(new(){"",file.Path.ToString() });
-           
-       }
-      
-        
-        CreateCommit(data);
-        
-        Directory.SetCurrentDirectory(CurrentDictionary);
-        
-        var files = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
+        if (top == null) return;
+        var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
         {
-            Title = "Pick Files to add to this node",
+            Title = "Add File To Node",
             AllowMultiple = true
         });
-        foreach (var file in files)
+        foreach (var folder in folders)
         {
-            Nodes.AddFiles(new(){"",file.Name});
+            Nodes.AddFiles(new(){"",Path.GetRelativePath(Directory.GetCurrentDirectory(),folder.Path.AbsolutePath)});
             
         }
         
+    
+    }
+
+    private void CreateCommit()
+    {
+        Commits.CreateCommit(new[] { "", "random" });
+        
         
     }
 
-    
+    private void CloseNode(string name)
+    {
+        Nodes.CloseNode(name);
+    }
     public NodeView(ProjectData data)
     {
-        string projectName = DataBaseController.Projectrepositroy.Query().Where(p => p.Id == data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault();
-        Nodes.CreateNode(new []{"",data.Name});
-        InitializeComponent();
-        Close.Click += (a, v) =>
-        {
-            CloseNode(projectName);
-        };
-        File.Click += (a, v) =>
-        {
-            AddFiles(projectName);
-        };
-        Create.Click += (a, v) =>
-        {
-            CreateCommit(projectName);
-        };
+        ProjectName = DataBaseController.Projectrepositroy.Query().Where(p=>p.Id == data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault();
 
+        if (!Nodes.IsNodeExists(data.Name)) return;
+       InitializeComponent();
+       
+       DirectoryFromStart = Directory.GetCurrentDirectory();
+       
+       string createDirectory =Directory.GetCurrentDirectory();
+       File.Click += (a, v) =>
+       {
+           AddFile(a, v);
+       };
+       Create.Click += (a, v) =>
+       {
+            CreateCommit();
+       };
+       Close.Click += (a, v) =>
+       {
+            CloseNode(data.Name);
+       };
+       Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));
+        
+    }
 
+    ~NodeView()
+    {
+        Directory.SetCurrentDirectory(DirectoryFromStart);
+        
     }
 }

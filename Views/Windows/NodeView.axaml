@@ -9,12 +9,11 @@
 >
 <!--hello-->
 <!--hello-->
-    <Border Margin="10" Background="Blue" CornerRadius="20" MinWidth="100" MinHeight="390" >
+    <Border Margin="10" Background="#a5f3fc" CornerRadius="20" MinWidth="100" MinHeight="390" >
         <Grid ColumnDefinitions="* * *" HorizontalAlignment="Center"  ColumnSpacing="30">
-            <Button x:Name="File" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> Add File</Button>
-            <Button x:Name="Create" Grid.Column="0" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> Create Commit</Button>
-            
-            <Button x:Name="Close" Grid.Column="2" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"> CloseNode</Button>
+            <Button x:Name="File" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0e7490"> Add File</Button>
+            <Button x:Name="Create" Grid.Column="0" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderBrush="#0e7490"> Create Commit</Button>
+            <Button x:Name="Close" Grid.Column="2" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  BorderBrush="#0e7490" > CloseNode</Button>
 
         </Grid>
         
