@@ -409,21 +409,27 @@ public class Nodes
         {
             try
             {
-
+                string computeHash = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])));
                 Directory.CreateDirectory(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-                    Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+                   computeHash));
                 File.WriteAllText(
                     Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-                        Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))), "index"),
+                       computeHash, "index"),
                     "init");
                 File.WriteAllText(
                     Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-                        Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))), "PARNT"),
+                       computeHash, "PARNT"),
                     File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")));
                 File.WriteAllText(
                     Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-                        Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))), "files"),
+                       computeHash, "files"),
                     args[1]);
+                
+                
+                List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                    computeHash, "index")).ToList();
+                File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"),
+                    computeHash);
             }
             catch (Exception e)
             {

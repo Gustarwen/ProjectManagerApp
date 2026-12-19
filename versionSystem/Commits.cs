@@ -115,7 +115,10 @@ public partial class Commits
     public static void CommitRecovery(string commitName)
     {
 
-
+        try
+        {
+            
+        
         if (!File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)))
         {
             Console.WriteLine("This commit is not exists");
@@ -162,6 +165,11 @@ public partial class Commits
             }
 
 
+        }
+        }
+catch(Exception e)
+        {
+            Console.WriteLine("Program dont have permission to this folder");
         }
     }
 
