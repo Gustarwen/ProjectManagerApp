@@ -6,22 +6,22 @@
         x:Class="ProjectManager.Views.Windows.GarGunNode"
         Title="GarGunNode">
     
-    <Border HorizontalAlignment="Stretch" Padding="10" VerticalAlignment="Stretch" CornerRadius="20" Background="#60a5fa">
+    <Border HorizontalAlignment="Stretch" Padding="10" VerticalAlignment="Stretch" CornerRadius="20" Background="#E5F0FF">
         <Grid ColumnDefinitions="* *" RowDefinitions="3* *" x:Name="Grid">
-            <Border Grid.Column="0" Margin="5" CornerRadius="20" Background="#dbeafe">
+            <Border Grid.Column="0" Margin="5" CornerRadius="20" Background="#3385FF" Padding="10">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock Foreground="#1e40af" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Commits</TextBlock>
+                    <TextBlock Foreground="#E5F0FF" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Commits</TextBlock>
                     <ScrollViewer Grid.Row="1">
-                        <StackPanel  x:Name="Commits" HorizontalAlignment="Stretch">
+                        <StackPanel  x:Name="Commits" HorizontalAlignment="Stretch" >
                                     
                         </StackPanel>
                     </ScrollViewer>
                             
                 </Grid>
             </Border>
-            <Border Grid.Column="1" CornerRadius="20" Margin="5" Background="#dbeafe">
+            <Border Grid.Column="1" CornerRadius="20" Margin="5" Background="#3385FF" Padding="10">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock  Foreground="#1e40af" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
+                    <TextBlock  Foreground="#E5F0FF" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <StackPanel  x:Name="Files" HorizontalAlignment="Stretch">
                                     

@@ -1,10 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using ProjectManager.DataTemplates;
+using ProjectManager.Views.Windows;
 using Svg;
 using versionSystem;
 
@@ -51,21 +53,34 @@ public partial class NodeView : UserControl
 
         if (!Nodes.IsNodeExists(data.Name)) return;
        InitializeComponent();
-       
+       DateTime time =  DateTime.Now;
        DirectoryFromStart = Directory.GetCurrentDirectory();
-       
-       string createDirectory =Directory.GetCurrentDirectory();
        File.Click += (a, v) =>
        {
            AddFile(a, v);
+           if (Parent is GarGunNode gargun)
+           {
+               gargun.OnUpdate();
+           }
        };
        Create.Click += (a, v) =>
        {
+           Console.WriteLine(DateTime.Now - time < TimeSpan.FromMilliseconds(1));
+           if (DateTime.Now - time < TimeSpan.FromSeconds(10)) return;
             CreateCommit();
+            if (Parent is GarGunNode gargun)
+            {
+                gargun.OnUpdate();
+            }
+            time = DateTime.Now;
        };
        Close.Click += (a, v) =>
        {
             CloseNode(data.Name);
+            if (Parent is GarGunNode gargun)
+            {
+                gargun.OnUpdate();
+            }
        };
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));
         

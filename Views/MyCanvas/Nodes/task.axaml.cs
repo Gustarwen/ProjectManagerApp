@@ -41,6 +41,7 @@ public partial class task : UserControl
 
             if (v.Properties.IsLeftButtonPressed)
             {
+                versionSystem.Nodes.CreateNode(new []{"",data.Name});
                 GarGunNode node = new GarGunNode(data);
                 node.Show();
             }

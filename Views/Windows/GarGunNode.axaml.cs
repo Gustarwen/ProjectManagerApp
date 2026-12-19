@@ -20,6 +20,33 @@ public partial class GarGunNode : Window
 {
     private string dirOnDestruct;
     private ProjectData data;
+
+    public void OnUpdate()
+    {
+        try
+        {
+         
+            foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files")))
+            {
+                files files = new();
+                files.FileName.Text = file;
+                Files.Children.Add(files);
+            }
+
+            foreach (var commit in versionSystem.Commits.AllCommitsHistory())
+            {
+                files files = new();
+                files.FileName.Text = commit;
+                Commits.Children.Add(files);
+            }
+            
+
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+        }
+    }
  public GarGunNode(ProjectData data)
     {
         this.data = data;
@@ -37,26 +64,7 @@ public partial class GarGunNode : Window
         Grid.SetColumnSpan(view, 2);
         Grid.SetColumn(view,0);
         Grid.Children.Add(view);
-        try
-        {
-         
-            foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files")))
-            {
-                files files = new();
-                files.FileName.Text = file;
-                Files.Children.Add(files);
-            }
-
-            foreach (var commit in versionSystem.Commits.AllCommitsHistory())
-            {
-                
-            }
-
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-        }
+       OnUpdate();
     }
 
     ~GarGunNode()

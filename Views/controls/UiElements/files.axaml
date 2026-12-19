@@ -4,9 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="200" d:DesignHeight="50"
              x:Class="ProjectManager.Views.controls.UiElements.files">
-        <Border Background="Gray" MinHeight="50" MinWidth="25">
+        <Border Background="#E5F0FF" MinHeight="50" MinWidth="25">
             <Grid ColumnDefinitions="Auto * *" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <TextBlock Grid.Column="1" Text="FileNames" Foreground="Black" x:Name="FileName" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
+                <TextBlock Grid.Column="1" Text="FileNames" Foreground="#001433" x:Name="FileName" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
                     
                 </TextBlock>
                 
