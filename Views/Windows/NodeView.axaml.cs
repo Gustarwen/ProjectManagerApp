@@ -31,7 +31,7 @@ public partial class NodeView : UserControl
         });
         foreach (var folder in folders)
         {
-            Nodes.AddFiles(new(){"",Path.GetRelativePath(Directory.GetCurrentDirectory(),folder.Path.AbsolutePath)});
+            Nodes.AddFiles(new(){"",folder.Path.AbsolutePath});
             
         }
         
