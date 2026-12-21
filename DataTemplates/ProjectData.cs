@@ -137,16 +137,18 @@ public partial class Project : ObservableObject
     {
         get
         {
-            if(string.IsNullOrEmpty(MyImage)||!System.IO.File.Exists(MyImage))
-                return new Bitmap(Path.Combine("Images","mainImage.png"));
             try
             {
+                Console.WriteLine(Directory.GetCurrentDirectory());
+            if(string.IsNullOrEmpty(MyImage)||!System.IO.File.Exists(MyImage))
+                return new Bitmap(Path.Combine("Images","mainImage.png"));
+        
                 return new Bitmap(MyImage);
             }
             catch (Exception e)
             {
                 Console.WriteLine(e);
-                throw;
+                return null;
             }
         }
     }

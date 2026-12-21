@@ -35,7 +35,7 @@ public partial class GarGunNode : Window
 
             foreach (var commit in versionSystem.Commits.AllCommitsHistory())
             {
-                files files = new();
+                commits files = new();
                 files.FileName.Text = commit;
                 Commits.Children.Add(files);
             }
@@ -69,6 +69,7 @@ public partial class GarGunNode : Window
 
     ~GarGunNode()
     {
+        Console.WriteLine("hello");
         Directory.SetCurrentDirectory(dirOnDestruct);
     }
 }

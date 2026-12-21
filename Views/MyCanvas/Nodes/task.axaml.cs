@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -41,9 +42,13 @@ public partial class task : UserControl
 
             if (v.Properties.IsLeftButtonPressed)
             {
+                Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",DataBaseController.Projectrepositroy.Query().Execute().Where(p=>p.Id==Data.ProjectId).Select(p=>p.Name).FirstOrDefault()));
                 versionSystem.Nodes.CreateNode(new []{"",data.Name});
                 GarGunNode node = new GarGunNode(data);
+                string current = Directory.GetCurrentDirectory();
+                node.Closed += (s, e) => {Directory.SetCurrentDirectory(current);};
                 node.Show();
+       
             }
         };
     }

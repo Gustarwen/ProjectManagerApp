@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="ProjectManager.Views.controls.UiElements.commits">
+    <Border Background="#E5F0FF" MinHeight="50" MinWidth="25">
+        <Grid ColumnDefinitions="Auto * *" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <TextBlock Grid.Column="1" Text="FileNames" Foreground="#001433" x:Name="FileName" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
+                    
+            </TextBlock>
+            
+
+            <Image RenderTransform="rotate(90deg)" VerticalAlignment="Stretch" Height="16">
+                <Image.Source>
+                    <SvgImage Source="avares://ProjectManager/Assets/git-commit-horizontal.svg"></SvgImage>
+                </Image.Source>
+            </Image>
+                
+        </Grid>
+    </Border>
+</UserControl>
