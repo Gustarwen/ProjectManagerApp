@@ -5,8 +5,10 @@ using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using ProjectManager.DataTemplates;
 using ProjectManager.Views.Windows;
+using Spectre.Console;
 using Svg;
 using versionSystem;
 
@@ -58,9 +60,14 @@ public partial class NodeView : UserControl
        File.Click += (a, v) =>
        {
            AddFile(a, v);
-           if (Parent is GarGunNode gargun)
+           var garGunNode =  this.FindAncestorOfType<GarGunNode>();
+           if (garGunNode!=null)
            {
-               gargun.OnUpdate();
+               garGunNode.OnUpdate();
+           }
+           else
+           {
+               Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
            }
        };
        Create.Click += (a, v) =>
@@ -68,18 +75,28 @@ public partial class NodeView : UserControl
            Console.WriteLine(DateTime.Now - time < TimeSpan.FromMilliseconds(1));
            if (DateTime.Now - time < TimeSpan.FromSeconds(10)) return;
             CreateCommit();
-            if (Parent is GarGunNode gargun)
+            var garGunNode =  this.FindAncestorOfType<GarGunNode>();
+            if (garGunNode!=null)
             {
-                gargun.OnUpdate();
+                garGunNode.OnUpdate();
+            }
+            else
+            {
+                Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             }
             time = DateTime.Now;
        };
        Close.Click += (a, v) =>
        {
             CloseNode(data.Name);
-            if (Parent is GarGunNode gargun)
+            var garGunNode =  this.FindAncestorOfType<GarGunNode>();
+            if (garGunNode!=null)
             {
-                gargun.OnUpdate();
+                garGunNode.OnUpdate();
+            }
+            else
+            {
+                Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             }
        };
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));

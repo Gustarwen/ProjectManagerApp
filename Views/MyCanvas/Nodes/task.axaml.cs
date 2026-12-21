@@ -42,7 +42,7 @@ public partial class task : UserControl
 
             if (v.Properties.IsLeftButtonPressed)
             {
-                Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",DataBaseController.Projectrepositroy.Query().Execute().Where(p=>p.Id==Data.ProjectId).Select(p=>p.Name).FirstOrDefault()));
+                Directory.SetCurrentDirectory(Path.Combine(DataBaseController.Projectrepositroy.Query().Execute().Where(p=>p.Id==Data.ProjectId).Select(p=>p.ProjectPath).FirstOrDefault()));
                 versionSystem.Nodes.CreateNode(new []{"",data.Name});
                 GarGunNode node = new GarGunNode(data);
                 string current = Directory.GetCurrentDirectory();

@@ -12,9 +12,9 @@
                 </TextBlock>
             
 
-                <Image Width="16" Height="16">
+                <Image Width="16" Height="16" x:Name="ImageOfFile">
                     <Image.Source>
-                        <svg:SvgImage Source="avares://ProjectManager/Assets/file-text.svg"></svg:SvgImage>
+                        <svg:SvgImage  Source="avares://ProjectManager/Assets/file-text.svg"></svg:SvgImage>
                     </Image.Source>
                 </Image>
                 

@@ -1,8 +1,10 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
 using ProjectManager.DataTemplates;
 
 namespace ProjectManager.Views.Windows;
@@ -77,6 +79,17 @@ public partial class ProjectAddView : Window
            
 
             this.Close();
+        };
+        Picker.Click += (a, v) =>
+        {
+            var files =  this.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
+            {
+                Title = "Pick folder to manage",
+                AllowMultiple = true
+       
+            });
+            PathToManage.Text = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
+            PathToProject = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
         };
 
     }

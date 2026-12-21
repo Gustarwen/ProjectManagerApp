@@ -24,6 +24,11 @@
           </PackageReference>
           <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
           <PackageReference Include="Durable.Sqlite" Version="0.7.1" />
+          <PackageReference Include="MimeMapping" Version="4.0.0" />
+          <PackageReference Include="MimeTypes" Version="2.5.2">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+          </PackageReference>
           <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.2" />
       </ItemGroup>
 
