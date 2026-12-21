@@ -134,91 +134,33 @@ public class Program
         }
 
     //using by --add for recursively copying files
-    public static void CopyDirectory(string node, string source, string target)
-    
+    //node = name of node i am in currently
+    //source = source of file, where is the 
+    //target = where to save objects
+    public static void CopyDirectory(string node, string source, string target,string prefix = null)
+
     {
-        
-        if (!Directory.Exists(Path.GetRelativePath(ProjectRoot,source)))
+        if (prefix == null)
         {
-            if(File.Exists(Path.Combine(Path.GetRelativePath(ProjectRoot,source))))
-            {
-                try
-                {
-                    
-                    
-                    string[] fileName =
-                    {
-                        BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(Path.GetRelativePath(ProjectRoot,source)))).Replace("-", "")
-                            .ToLowerInvariant()
-                    };
-                    if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
-                    {
-                        List<byte> newObject = new();
-                        File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){Path.GetRelativePath(ProjectRoot,Path.GetRelativePath(ProjectRoot,source))});
-                        newObject.AddRange(File.ReadAllBytes(Path.GetRelativePath(ProjectRoot,source)));
-                        File.WriteAllBytes(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject.ToArray());
-
-                    }
-                        
-                    List<string> contentOfFiles =
-                        File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
-                    if (!contentOfFiles.Contains(source)) contentOfFiles.Add(source);
-                    File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files"), contentOfFiles);
-                    Console.WriteLine("File " + source + " was added.");
-
-
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine($"file {source} can't be added bcs:{e.Message} {e.StackTrace}");
-                }
-
-                return;
-            }
-            else
-            {
-                return;
-            }
-        }
-        foreach (string file in Directory.GetFiles(source))
-        {
-            Console.WriteLine(file);
-            try
-            {
-                string[] fileName =
-                {
-                    BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).Replace("-", "")
-                        .ToLowerInvariant()
-                };
-                if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
-                {
-                    List<byte> newObject = new();
-                    File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){target});
-                    newObject.AddRange(File.ReadAllBytes(file));
-                    File.WriteAllBytes(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject.ToArray());
-
-                }
-
-                List<string> contentOfFiles = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
-                if (!contentOfFiles.Contains(file)) contentOfFiles.Add(file);
-                File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files"), contentOfFiles);
-                Console.WriteLine("File " + file + " was added.");
-
-
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine($"file {file} can't be added bcs:{e.Message}");
-            }
+            prefix = Path.GetFileName(source);
         }
 
-        foreach (string dir in Directory.GetDirectories(source))
+        if (!Directory.Exists(source))
         {
-
-            if (Path.GetFileName(dir) == ".PMVS") continue;
-            CopyDirectory(node, dir, Path.Combine(target, Path.GetFileName(dir)));
-            Console.WriteLine($"added {Path.GetFileName(dir)}");
+            if (File.Exists(source))
+            {
+                //if file is exists
+                if (Directory.GetFiles(target)
+                    .Contains("o"+Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(source)))))
+                {
+                    File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","nodes",node,"files"),);
+                }
+            }
+            else return;
         }
+
+
+
     }
 
 

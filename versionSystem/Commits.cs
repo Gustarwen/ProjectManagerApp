@@ -229,7 +229,19 @@ catch(Exception e)
 
 
     }
-
+    public static string cleanPathFromDots(string path)
+    {
+        string[] array = path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string finalPath = string.Empty;
+        foreach (string item in array)
+        {
+            if (item != "..")
+            {
+                Path.Combine(finalPath, item);
+            }
+        }
+        return finalPath;
+    }
     public static string CreateCommit(string[] args)
     {
         string message = args[1];
@@ -321,7 +333,7 @@ catch(Exception e)
                     newObject.Add(file);
                     newObject.AddRange(File.ReadAllLines(file));
                     File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "o" + diffname), newObject);
-                    list.Add("o" + diffname + ":" + file);
+                    list.Add("o" + diffname + ":" +cleanPathFromDots(file));
                 }
             }
 
