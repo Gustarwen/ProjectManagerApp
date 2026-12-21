@@ -231,13 +231,15 @@ catch(Exception e)
     }
     public static string cleanPathFromDots(string path)
     {
+        //comment
+        Console.WriteLine("Aktualni path je"+path);
         string[] array = path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         string finalPath = string.Empty;
         foreach (string item in array)
         {
             if (item != "..")
             {
-                Path.Combine(finalPath, item);
+                finalPath = Path.Combine(finalPath, item);
             }
         }
         return finalPath;
@@ -257,17 +259,22 @@ catch(Exception e)
 
         //adding commit to index
         List<string> index = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "index")).ToList();
+        
         //checking if directory is exists
+        
         if (!Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits"))) return null;
         
         //gets files for handling from actually node
+        
         List<string> FilesToHandle = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
             File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "files")).ToList();
+        Console.WriteLine( "aktualni node je "+File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")));
         
+        Console.WriteLine(prefix);
         //gets previous commits files
         Dictionary<string, string> previousCommit =
-            File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prefix)).Select(p => p.Split(':', 2))
-                .Skip(2).ToDictionary(p => p[1], p => p[0]);
+            File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prefix)).Skip(2).Select(p => p.Split(':', 2))
+                .ToDictionary(p => p[1], p => p[0]);
 
         foreach (string file in FilesToHandle)
         {
@@ -319,13 +326,14 @@ catch(Exception e)
             else
             {
                 if (!File.Exists(file)) continue;
+                Console.WriteLine("file existuje");
                 string diffname = Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
 
                 string originalFile = Directory
                     .EnumerateFiles(Path.Combine(Program.ProjectRoot, ".PMVS", "objects"), "?" + diffname).FirstOrDefault();
                 if (originalFile != null)
                 {
-                    list.Add(Path.GetFileName(originalFile) + ":" + file);
+                    list.Add(Path.GetFileName(originalFile) + ":" + cleanPathFromDots(file));
                 }
                 else
                 {
@@ -334,6 +342,7 @@ catch(Exception e)
                     newObject.AddRange(File.ReadAllLines(file));
                     File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "o" + diffname), newObject);
                     list.Add("o" + diffname + ":" +cleanPathFromDots(file));
+                    Console.WriteLine(file + " "+cleanPathFromDots(file));
                 }
             }
 
