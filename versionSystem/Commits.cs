@@ -170,6 +170,7 @@ public partial class Commits
 catch(Exception e)
         {
             Console.WriteLine("Program dont have permission to this folder");
+            Console.WriteLine(Directory.GetCurrentDirectory());
         }
     }
 
