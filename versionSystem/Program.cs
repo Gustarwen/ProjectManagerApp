@@ -193,14 +193,13 @@ public class Program
                 if (!File.Exists(Path.Combine(target, "o" + fileName[0])))
                 {
                     List<byte> newObject = new();
-                    File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){Path.GetRelativePath(ProjectRoot,Path.GetRelativePath(ProjectRoot,source))});
+                    File.AppendAllLines(Path.Combine(ProjectRoot,".PMVS","objects","files"),new List<string>(){target});
                     newObject.AddRange(File.ReadAllBytes(file));
                     File.WriteAllBytes(Path.Combine(ProjectRoot, ".PMVS", "objects", "o" + fileName[0]), newObject.ToArray());
 
                 }
 
-                List<string> contentOfFiles =
-                    File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
+                List<string> contentOfFiles = File.ReadAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files")).ToList();
                 if (!contentOfFiles.Contains(file)) contentOfFiles.Add(file);
                 File.WriteAllLines(Path.Combine(ProjectRoot, ".PMVS", "nodes", node, "files"), contentOfFiles);
                 Console.WriteLine("File " + file + " was added.");
