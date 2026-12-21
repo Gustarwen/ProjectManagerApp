@@ -117,6 +117,9 @@ public partial class Project : ObservableObject
     //id pro každý projekt
     [Property("Id", Flags.Integer | Flags.PrimaryKey | Flags.AutoIncrement)]
     public int Id { get; set; }
+
+    [Property("Path", Flags.String)]
+    public string ProjectPath { get; set; } = "";
     
     [Property("ProjectRoot",Flags.String)]
     public string GarGunPath { get; set; } = "";

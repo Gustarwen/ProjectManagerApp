@@ -17,7 +17,7 @@
         >
     <Border Padding="20" Background="#E5F0FF" BorderBrush="blue" ClipToBounds="True" CornerRadius="20" >
 
-            <Grid RowDefinitions="Auto 3* Auto Auto" RowSpacing="10" >
+            <Grid RowDefinitions="Auto 3* Auto Auto * *" RowSpacing="10" >
                 <Viewbox  HorizontalAlignment="Right" Height="30" Width="30">
                     <Button Height="26" Width="26" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" HorizontalAlignment="Right" x:Name="Close">x</Button>
                 </Viewbox>
@@ -30,8 +30,17 @@
                 <TextBox Grid.Row="2" CornerRadius="20" Watermark="Name Of Task"  x:Name="ProjectName"></TextBox>
                 <Button Grid.Row="3" HorizontalAlignment="Center" x:Name="Button"   >Add This Project</Button>
         
-        
-
+                <Grid Grid.Row="4" ColumnDefinitions="5* *">
+                   <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch"></Border>
+                    <Button Grid.Column="1" >Select</Button>
+                    <Grid Grid.Row="5" ColumnDefinitions="5* *">
+                        <Border Grid.Column="0">
+                            <TextBlock x:Name="PathToManage">Nonee</TextBlock>
+                        </Border>
+                        <Button Grid.Column="1" x:Name="Picker">Select</Button>
+                    </Grid>
+                </Grid>
+                
             </Grid>
 
     </Border>

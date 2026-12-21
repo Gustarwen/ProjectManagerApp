@@ -16,6 +16,9 @@ public partial class ProjectAddView : Window
         base.OnOpened(e);
         ProjectName.Focus();
     }
+
+    private string PathToProject = null;
+    
     public ProjectAddView(homeTestView view)
     {
         InitializeComponent();
@@ -33,6 +36,7 @@ public partial class ProjectAddView : Window
             {
                 Name = ProjectName.Text,
                 Date =  DeadLineDate.SelectedDate,
+                ProjectPath =  PathToProject,
                 Finished = false
             };
             Project withid =DataBaseController.Projectrepositroy.Create(project);
@@ -45,6 +49,7 @@ public partial class ProjectAddView : Window
                 Finished = false
                 
             };
+            
             
             MainProjectData mainprojectData = new MainProjectData(projectData);
             DataBaseController.Taskrepository.Create(projectData);
@@ -68,6 +73,8 @@ public partial class ProjectAddView : Window
             Console.WriteLine("projekt byl pridan");
            view.InitializeProjects();
            view.InitializeTasks();
+           
+           
 
             this.Close();
         };

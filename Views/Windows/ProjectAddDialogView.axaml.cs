@@ -53,6 +53,7 @@ public partial class ProjectAddDialogView : Window
             
             
         };
+        
 
         Close.Click += (a, p) =>
         {
