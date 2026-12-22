@@ -407,7 +407,6 @@ private void _renderNodes(ProjectData node)
         {
             Window root = this.FindAncestorOfType<Window>();
             viewModel.showAddDialog((CanvasNodesView)this, root, node);
-
         };
 
         tasks.Delete.Click += (a, v) =>

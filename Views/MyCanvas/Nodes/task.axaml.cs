@@ -30,6 +30,7 @@ public partial class task : UserControl
         {
             versionSystem.Nodes.CreateNode(new []{"",data.Name});
         };
+        
         DataContext = viewmodel;
         data = Data;
         MarkMilestone.Command = viewmodel.MarkAsMilestoneCommand;
@@ -42,10 +43,13 @@ public partial class task : UserControl
 
             if (v.Properties.IsLeftButtonPressed)
             {
-                Directory.SetCurrentDirectory(Path.Combine(DataBaseController.Projectrepositroy.Query().Execute().Where(p=>p.Id==Data.ProjectId).Select(p=>p.ProjectPath).FirstOrDefault()));
+                Project project = DataBaseController.Projectrepositroy.Query().Execute()
+                    .Where(p => p.Id == Data.ProjectId).FirstOrDefault();
+                Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",project.Name));
                 versionSystem.Nodes.CreateNode(new []{"",data.Name});
-                GarGunNode node = new GarGunNode(data);
-                string current = Directory.GetCurrentDirectory();
+                GarGunNode node =  GarGunNode.OpenDialog_Click(data);
+                string current = Directory.GetCurrentDirectory(); 
+                
                 node.Closed += (s, e) => {Directory.SetCurrentDirectory(current);};
                 node.Show();
        

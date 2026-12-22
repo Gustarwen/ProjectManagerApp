@@ -4,13 +4,16 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ProjectManager.Views.Windows.GarGunNode"
+        
         Title="GarGunNode">
     
-    <Border HorizontalAlignment="Stretch" Padding="10" VerticalAlignment="Stretch" CornerRadius="20" Background="#E5F0FF">
-        <Grid ColumnDefinitions="* *" RowDefinitions="3* *" x:Name="Grid">
-            <Border Grid.Column="0" Margin="5" CornerRadius="20" Background="#3385FF" Padding="10">
+    <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="20" ClipToBounds="True" Background="#e5e5e5">
+        <Grid RowDefinitions="Auto *">
+            <Border Background="#f5f5f4" HorizontalAlignment="Stretch" Height="50"></Border>
+            <Grid Grid.Row="1" ColumnDefinitions="* *" RowDefinitions="3* *" x:Name="Grid">
+            <Border Grid.Column="0" Margin="5" CornerRadius="20" Background="#e4e4e7" Padding="10">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock Foreground="#E5F0FF" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Commits</TextBlock>
+                    <TextBlock Foreground="#404040" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Commits</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <StackPanel  x:Name="Commits" HorizontalAlignment="Stretch" >
                                     
@@ -19,9 +22,9 @@
                             
                 </Grid>
             </Border>
-            <Border Grid.Column="1" CornerRadius="20" Margin="5" Background="#3385FF" Padding="10">
+            <Border Grid.Column="1" CornerRadius="20" Margin="5" Background="#e4e4e7" Padding="10">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock  Foreground="#E5F0FF" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
+                    <TextBlock  Foreground="#404040" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <StackPanel  x:Name="Files" HorizontalAlignment="Stretch">
                                     
@@ -30,6 +33,10 @@
                             
                 </Grid>
             </Border>
+                <!--https://dribbble.com/shots/27997318-Live-Email-Delivery-Dashboard-->
+            <!--https://dribbble.com/shots/26493964-Autumn-Git-Profile-UI-->
+            <!--https://dribbble.com/shots/27908408-Voltra-Free-EV-Charging-App-Startup-Website-Template-->
+        </Grid>
         </Grid>
     </Border>
 </Window>

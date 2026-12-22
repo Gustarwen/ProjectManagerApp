@@ -5,11 +5,12 @@
              xmlns:svg="using:Avalonia.Svg.Skia"
              mc:Ignorable="d" d:DesignWidth="200" d:DesignHeight="50"
              x:Class="ProjectManager.Views.controls.UiElements.files">
-        <Border Background="#E5F0FF" MinHeight="50" MinWidth="25">
-            <Grid ColumnDefinitions="Auto * *" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+    <Border CornerRadius="10" ClipToBounds="True" Background="Transparent" MinHeight="50" MinWidth="25" BorderBrush="#1d4ed8" BorderThickness="2" Margin="10">
+            <Grid ColumnDefinitions="Auto * " HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <TextBlock Grid.Column="1" Text="FileNames" Foreground="#001433" x:Name="FileName" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
                     
                 </TextBlock>
+  
             
 
                 <Image Width="16" Height="16" x:Name="ImageOfFile">

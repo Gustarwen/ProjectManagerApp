@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Threading;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ProjectManager.DataTemplates;
@@ -56,11 +57,11 @@ public partial class taskViewModel :ViewModelBase
     }
 
     [RelayCommand]
-    private void Interaction(ProjectData data)
+     private void Interaction(ProjectData data)
     {
-        var dialog = new GarGunNode(data);
-        dialog.Show();
+        GarGunNode.OpenDialog_Click(data);
         
+       
     }
 
     [RelayCommand]

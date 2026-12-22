@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -19,6 +20,7 @@ namespace ProjectManager.Views.Windows;
 
 public partial class GarGunNode : Window
 {
+    public static GarGunNode dialog;
     private string dirOnDestruct;
     private ProjectData data;
 
@@ -35,7 +37,20 @@ public partial class GarGunNode : Window
         };
 
     }
-    
+    public static GarGunNode OpenDialog_Click(ProjectData data)
+    {
+        Console.WriteLine(dialog==null);
+        if (dialog != null)
+        {
+            Console.WriteLine("unique message");
+            dialog.Close();   // jen ho přenese do popředí
+        }
+        dialog = new GarGunNode(data);
+        
+        dialog.Closed += (_, _) => { dialog = null; };
+        dialog.Show();
+        return dialog;
+    }
 
     public void OnUpdate()
     {
@@ -45,8 +60,6 @@ public partial class GarGunNode : Window
             Commits.Children.Clear();
             foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files")))
             {
-              
-               
                 files files = new(getIcon(file));
                 files.FileName.Text = file;
                 Files.Children.Add(files);
@@ -70,13 +83,12 @@ public partial class GarGunNode : Window
     {
         this.data = data;
         string projectName = DataBaseController.Projectrepositroy.Query().Execute().Where(p => p.Id == data.ProjectId).FirstOrDefault().Name;
+        
 
     dirOnDestruct = Directory.GetCurrentDirectory();
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",projectName));
        versionSystem.Program.ProjectRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager", projectName);
         InitializeComponent();
-                
-
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager", projectName);
         NodeView view = new NodeView(data);
         Grid.SetRow(view,1);
@@ -84,11 +96,14 @@ public partial class GarGunNode : Window
         Grid.SetColumn(view,0);
         Grid.Children.Add(view);
        OnUpdate();
+       
     }
 
     ~GarGunNode()
     {
         Console.WriteLine("hello");
         Directory.SetCurrentDirectory(dirOnDestruct);
+        dialog = null;
+        
     }
 }
