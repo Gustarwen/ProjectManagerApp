@@ -122,16 +122,17 @@ public partial class Commits
         if (!File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)))
         {
             Console.WriteLine("This commit is not exists");
+            return;
         }
-
+        string path = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "Path"));
         //delete all from directory
-        foreach (var directory in Directory.GetDirectories(Path.Combine(Program.ProjectRoot)))
+        foreach (var directory in Directory.GetDirectories(Path.Combine(path)))
         {
             if (directory.Contains(".PMVS")) continue;
             Directory.Delete(directory, true);
         }
 
-        foreach (var file in Directory.GetFiles(Program.ProjectRoot))
+        foreach (var file in Directory.GetFiles(path))
         {
             File.Delete(file);
         }
@@ -139,7 +140,8 @@ public partial class Commits
         //whole recovery
 
         List<string> indexOfObjects =
-            File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)).ToList();
+            File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)).Skip(2).ToList();
+     
 
         foreach (string file in indexOfObjects)
         {
@@ -150,16 +152,16 @@ public partial class Commits
                 continue;
             }
 
-            if (!Directory.Exists(Path.GetDirectoryName(Path.Combine(Program.ProjectRoot, DecodeFile[1]))))
-                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Program.ProjectRoot, DecodeFile[1])));
+            if (!Directory.Exists(Path.GetDirectoryName(Path.Combine(path, DecodeFile[1]))))
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(path, DecodeFile[1])));
             if (DecodeFile[0][0] == 'o')
             {
-                File.WriteAllBytes(Path.Combine(Program.ProjectRoot, DecodeFile[1]),
+                File.WriteAllBytes(Path.Combine(path, DecodeFile[1]),
                     File.ReadAllBytes(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", DecodeFile[0])).ToArray());
             }
             else
             {
-                File.WriteAllLines(Path.Combine(Program.ProjectRoot, DecodeFile[1]), DiffFiles.BackTraceFile(DecodeFile[0]));
+                File.WriteAllLines(Path.Combine(path, DecodeFile[1]), DiffFiles.BackTraceFile(DecodeFile[0]));
 
 
             }

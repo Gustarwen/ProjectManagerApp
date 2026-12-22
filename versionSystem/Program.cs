@@ -111,7 +111,7 @@ public class Program
     public static string ProjectRoot = Directory.GetCurrentDirectory();
 
     //--init create a directory for saving versions and files
-        public static void InitializeProject()
+        public static void InitializeProject(string path = null)
         {
 
 
@@ -128,6 +128,11 @@ public class Program
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "commits", "init"), "");
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"), "init");
+            if(path==null){ File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "Path"), Directory.GetCurrentDirectory());}
+            else
+            {
+                File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "Path"), path);
+            }
             Console.WriteLine(Path.GetFullPath(ProjectRoot));
 
 
