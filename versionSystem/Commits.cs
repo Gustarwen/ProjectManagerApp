@@ -139,8 +139,7 @@ public partial class Commits
 
         //whole recovery
 
-        List<string> indexOfObjects =
-            File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)).Skip(2).ToList();
+        List<string> indexOfObjects = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)).Skip(2).ToList();
      
 
         foreach (string file in indexOfObjects)
@@ -156,8 +155,7 @@ public partial class Commits
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(path, DecodeFile[1])));
             if (DecodeFile[0][0] == 'o')
             {
-                File.WriteAllBytes(Path.Combine(path, DecodeFile[1]),
-                    File.ReadAllBytes(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", DecodeFile[0])).ToArray());
+                File.WriteAllBytes(Path.Combine(path, DecodeFile[1]), File.ReadAllBytes(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", DecodeFile[0])).ToArray());
             }
             else
             {
@@ -169,7 +167,7 @@ public partial class Commits
 
         }
         }
-catch(Exception e)
+        catch(Exception e)
         {
             Console.WriteLine("Program dont have permission to this folder");
             Console.WriteLine(Directory.GetCurrentDirectory());
@@ -354,7 +352,7 @@ catch(Exception e)
         message += DateTime.Now;
         string commit = "";
         string commitName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower();
-
+        if (commitName == prefix) return null;
         File.WriteAllLines(
             Path.Combine(Program.ProjectRoot, ".PMVS", "commits",
                 Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(message))).ToLower()), list);
