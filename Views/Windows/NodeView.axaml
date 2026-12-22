@@ -9,14 +9,38 @@
 >
 <!--hello-->
 <!--hello-->
-    <Border Margin="10" Background="#E5F0FF" CornerRadius="20" MinWidth="100" MinHeight="390" >
+    <Border Margin="10" Background="Transparent" CornerRadius="20" MinWidth="100" MinHeight="390" >
+        <!--loading-->
+ 
         <Grid ColumnDefinitions="* * *" HorizontalAlignment="Center"  ColumnSpacing="30">
-            <Button x:Name="File" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0066FF"> Add File</Button>
-            <Button x:Name="Create" Grid.Column="0" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderBrush="#0066FF"> Create Commit</Button>
-            <Button x:Name="Close" Grid.Column="2" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  BorderBrush="#0066FF" > CloseNode</Button>
+            <Button x:Name="File" Background="Transparent" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0066FF">
+                <Image>
+                    <Image.Source>
+                         <!--add files-->
+                        <SvgImage Source="../../Assets/file-plus-corner.svg"></SvgImage>
+                    </Image.Source>
+                </Image>
+            </Button>
+            <!--create commit-->
+            <Button x:Name="Create" Background="Transparent" Grid.Column="0" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderBrush="#0066FF">
+                <Image>
+                    <Image.Source>
+                        <SvgImage Source="../../Assets/square-plus.svg"></SvgImage>
+                    </Image.Source>
+                </Image>
+            </Button>
+            <!--close node-->
+            <Button x:Name="Close" Background="Transparent" Grid.Column="2" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  BorderBrush="#0066FF" >
+                <Image>
+                    <Image.Source>
+                        <SvgImage Source="../../Assets/circle-stop.svg"></SvgImage>
+                    </Image.Source>
+                </Image>
+            </Button>
 
         </Grid>
-        
+            
+          
     </Border>
 
 

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -11,6 +12,7 @@ using ProjectManager.Views.Windows;
 using Spectre.Console;
 using Svg;
 using versionSystem;
+using System.Threading.Tasks;
 
 namespace ProjectManager.Views;
 
@@ -20,34 +22,40 @@ public partial class NodeView : UserControl
     private string DirectoryFromStart;
     
 
+
+
+    private async System.Threading.Tasks.Task RunWithLoading(Action work)
+    {
+        var window = this.FindAncestorOfType<GarGunNode>();
+        if (window == null || window.loadingLoader.IsVisible) return;
+
+        window.loadingLoader.IsVisible = true;
+        try
+        {
+            await System.Threading.Tasks.Task.Run(work);
+            window.OnUpdate();
+        }
+        catch (Exception ex) { Console.WriteLine(ex); }
+        finally { window.loadingLoader.IsVisible = false; }
+    }
+
     private async void AddFile(object? sender, RoutedEventArgs e)
     {
         var top = TopLevel.GetTopLevel(this);
         if (top == null) return;
-        var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
+
+        var folders = await top.StorageProvider.OpenFolderPickerAsync(
+            new FolderPickerOpenOptions { Title = "Add File To Node", AllowMultiple = true });
+        if (folders.Count == 0) return;
+
+        await RunWithLoading(() =>
         {
-            Title = "Add File To Node",
-            AllowMultiple = true
+            foreach (var folder in folders)
+            {
+                var path = folder.TryGetLocalPath();
+                if (path != null) Nodes.AddFiles(new() { "", path });
+            }
         });
-        foreach (var folder in folders)
-        {
-            Nodes.AddFiles(new(){"",folder.Path.AbsolutePath});
-            
-        }
-        
-    
-    }
-
-    private void CreateCommit()
-    {
-        Commits.CreateCommit(new[] { "", "random" });
-        
-        
-    }
-
-    private void CloseNode(string name)
-    {
-        Nodes.CloseNode(name);
     }
     public NodeView(ProjectData data)
     {
@@ -57,48 +65,11 @@ public partial class NodeView : UserControl
        InitializeComponent();
        DateTime time =  DateTime.Now;
        DirectoryFromStart = Directory.GetCurrentDirectory();
-       File.Click += (a, v) =>
-       {
-           AddFile(a, v);
-           var garGunNode =  this.FindAncestorOfType<GarGunNode>();
-           if (garGunNode!=null)
-           {
-               garGunNode.OnUpdate();
-           }
-           else
-           {
-               Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-           }
-       };
-       Create.Click += (a, v) =>
-       {
-           Console.WriteLine(DateTime.Now - time < TimeSpan.FromMilliseconds(1));
-           if (DateTime.Now - time < TimeSpan.FromSeconds(10)) return;
-            CreateCommit();
-            var garGunNode =  this.FindAncestorOfType<GarGunNode>();
-            if (garGunNode!=null)
-            {
-                garGunNode.OnUpdate();
-            }
-            else
-            {
-                Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-            }
-            time = DateTime.Now;
-       };
-       Close.Click += (a, v) =>
-       {
-            CloseNode(data.Name);
-            var garGunNode =  this.FindAncestorOfType<GarGunNode>();
-            if (garGunNode!=null)
-            {
-                garGunNode.OnUpdate();
-            }
-            else
-            {
-                Console.WriteLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-            }
-       };
+       File.Click += AddFile;
+       Create.Click += async (_, _) =>
+           await RunWithLoading(() => Commits.CreateCommit(new[] { "", "random" }));
+       Close.Click += async (_, _) =>
+           await RunWithLoading(() => Nodes.CloseNode(data.Name));
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));
         
     }

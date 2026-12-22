@@ -47,7 +47,9 @@ public partial class GarGunNode : Window
         }
         dialog = new GarGunNode(data);
         
-        dialog.Closed += (_, _) => { dialog = null; };
+        dialog.Closed += (_, _) =>
+        {
+            dialog = null; };
         dialog.Show();
         return dialog;
     }
