@@ -93,7 +93,7 @@ public partial class GarGunNode : Window
         InitializeComponent();
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager", projectName);
         NodeView view = new NodeView(data);
-        Grid.SetRow(view,1);
+        Grid.SetRow(view,0);
         Grid.SetColumnSpan(view, 2);
         Grid.SetColumn(view,0);
         Grid.Children.Add(view);

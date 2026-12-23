@@ -71,7 +71,11 @@ public partial class NodeView : UserControl
        Close.Click += async (_, _) =>
            await RunWithLoading(() => Nodes.CloseNode(data.Name));
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));
-        
+       RollBack.Click += async (_, _) =>
+       {
+           await RunWithLoading(() => Commits.RollBack());
+       };
+
     }
 
     ~NodeView()

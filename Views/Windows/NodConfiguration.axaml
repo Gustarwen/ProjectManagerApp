@@ -15,7 +15,7 @@
         Title="NodConfiguration">
         <Grid RowDefinitions="* 5*" Background="#002966" PointerPressed="pressed">
                
-                        <TextBlock Grid.Row="0" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" TextAlignment="Center">Create a Task</TextBlock>
+                <TextBlock Grid.Row="0" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" TextAlignment="Center">Create a Task</TextBlock>
        
                 
                 <Grid Grid.Row="1" RowDefinitions="* * * *" Background="#CCE0FF">

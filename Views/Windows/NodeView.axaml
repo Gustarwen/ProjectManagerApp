@@ -12,7 +12,7 @@
     <Border Margin="10" Background="Transparent" CornerRadius="20" MinWidth="100" MinHeight="390" >
         <!--loading-->
  
-        <Grid ColumnDefinitions="* * *" HorizontalAlignment="Center"  ColumnSpacing="30">
+        <Grid ColumnDefinitions="* * * *" HorizontalAlignment="Center"  ColumnSpacing="30">
             <Button x:Name="File" Background="Transparent" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0066FF">
                 <Image>
                     <Image.Source>
@@ -37,7 +37,15 @@
                     </Image.Source>
                 </Image>
             </Button>
-
+            
+            <!--rollback button-->
+            <Button x:Name="RollBack" Width="100" Height="100" Grid.Column="3">
+                <Image>
+                    <Image.Source>
+                        <SvgImage Source="../../../Assets/undo.svg"></SvgImage>
+                    </Image.Source>
+                </Image>
+            </Button>
         </Grid>
             
           
