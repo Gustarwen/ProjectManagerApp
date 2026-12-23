@@ -37,7 +37,7 @@ public partial class GarGunNode : Window
         };
 
     }
-    public static GarGunNode OpenDialog_Click(ProjectData data)
+    public static GarGunNode OpenDialog_Click(ProjectData data, Window owner)
     {
         Console.WriteLine(dialog==null);
         if (dialog != null)
@@ -50,7 +50,7 @@ public partial class GarGunNode : Window
         dialog.Closed += (_, _) =>
         {
             dialog = null; };
-        dialog.Show();
+        dialog.ShowDialog(owner);
         return dialog;
     }
 
@@ -60,18 +60,30 @@ public partial class GarGunNode : Window
         {
             Files.Children.Clear();
             Commits.Children.Clear();
+            int i = 0;
+            
             foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files")))
             {
                 files files = new(getIcon(file));
+                if(i==0)files.FileBorder.Background = Brushes.Red;
+                i++;
                 files.FileName.Text = file;
                 Files.Children.Add(files);
             }
 
+            i = 0;
+            
+            
             foreach (var commit in versionSystem.Commits.AllCommitsHistory())
             {
                 commits files = new();
+                if(i==0)files.CommitBorder.Background = Brushes.Red;
+                i++;
                 files.FileName.Text = commit;
+                string commitMessage = File.ReadLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "commits", commit)).ElementAt(1);
+                files.CommitMessage.Text = commitMessage;
                 Commits.Children.Add(files);
+                
             }
             
 

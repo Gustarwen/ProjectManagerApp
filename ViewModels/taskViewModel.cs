@@ -57,14 +57,6 @@ public partial class taskViewModel :ViewModelBase
     }
 
     [RelayCommand]
-     private void Interaction(ProjectData data)
-    {
-        GarGunNode.OpenDialog_Click(data);
-        
-       
-    }
-
-    [RelayCommand]
     private void MarkAsMilestone(ProjectData data)
     {
         data.Type = 'M';

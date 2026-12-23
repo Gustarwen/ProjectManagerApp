@@ -5,9 +5,13 @@
         xmlns:views="clr-namespace:ProjectManager.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ProjectManager.Views.Windows.GarGunNode"
-        
-        Title="GarGunNode">
-    
+        Background="Transparent"
+        WindowDecorations="BorderOnly"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+     
+                            
     <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="20" ClipToBounds="True" Background="#e5e5e5">
         <Grid RowDefinitions="* 3* "  x:Name="Grid" >
           <views:Loading Grid.RowSpan="2" ZIndex="100" x:Name="loadingLoader" IsVisible="False"/>

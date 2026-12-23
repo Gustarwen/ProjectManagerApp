@@ -9,11 +9,11 @@
 >
 <!--hello-->
 <!--hello-->
-    <Border Margin="10" Background="Transparent" CornerRadius="20" MinWidth="100" MinHeight="390" >
+    <Border Margin="10" Background="Transparent" CornerRadius="20" MinWidth="100" MinHeight="390" x:Name="WindowHeader" >
         <!--loading-->
  
-        <Grid ColumnDefinitions="* * * *" HorizontalAlignment="Center"  ColumnSpacing="30">
-            <Button x:Name="File" Background="Transparent" Grid.Column="1" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0066FF">
+        <Grid ColumnDefinitions="Auto Auto Auto Auto * Auto " HorizontalAlignment="Stretch"  ColumnSpacing="30">
+            <Button x:Name="File" Background="Transparent" Grid.Column="1" Width="40" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0066FF">
                 <Image>
                     <Image.Source>
                          <!--add files-->
@@ -22,7 +22,7 @@
                 </Image>
             </Button>
             <!--create commit-->
-            <Button x:Name="Create" Background="Transparent" Grid.Column="0" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderBrush="#0066FF">
+            <Button x:Name="Create" Background="Transparent" Grid.Column="0" Width="40" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderBrush="#0066FF">
                 <Image>
                     <Image.Source>
                         <SvgImage Source="../../Assets/square-plus.svg"></SvgImage>
@@ -30,7 +30,7 @@
                 </Image>
             </Button>
             <!--close node-->
-            <Button x:Name="Close" Background="Transparent" Grid.Column="2" Width="100" Height="100" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  BorderBrush="#0066FF" >
+            <Button x:Name="Close" Background="Transparent" Grid.Column="2" Width="40" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  BorderBrush="#0066FF" >
                 <Image>
                     <Image.Source>
                         <SvgImage Source="../../Assets/circle-stop.svg"></SvgImage>
@@ -39,10 +39,17 @@
             </Button>
             
             <!--rollback button-->
-            <Button x:Name="RollBack" Width="100" Height="100" Grid.Column="3">
+            <Button x:Name="RollBack" Width="40" Height="40" Grid.Column="3">
                 <Image>
                     <Image.Source>
                         <SvgImage Source="../../../Assets/undo.svg"></SvgImage>
+                    </Image.Source>
+                </Image>
+            </Button>
+            <Button Grid.Column="5" Height="40" Width="40" x:Name="CloseWindow">
+                <Image>
+                    <Image.Source>
+                        <SvgImage Source="../../../Assets/square-x.svg"></SvgImage>
                     </Image.Source>
                 </Image>
             </Button>

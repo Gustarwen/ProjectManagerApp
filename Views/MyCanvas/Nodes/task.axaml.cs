@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Controls.Utils;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -66,6 +67,7 @@ public partial class task : UserControl
             if (v.Properties.IsLeftButtonPressed)
             {
                 string current = Directory.GetCurrentDirectory(); 
+                
                await LoadTask(() => {
                     Project project = DataBaseController.Projectrepositroy.Query().Execute()
                         .Where(p => p.Id == Data.ProjectId).FirstOrDefault();
@@ -73,12 +75,11 @@ public partial class task : UserControl
                     versionSystem.Nodes.CreateNode(new []{"",data.Name});
                    
                 });
-                GarGunNode node =  GarGunNode.OpenDialog_Click(data);
+                GarGunNode node =  GarGunNode.OpenDialog_Click(data,this.FindAncestorOfType<Window>());
                   
-                
+              
                 node.Closed += (s, e) => {Directory.SetCurrentDirectory(current); };
-                 
-                node.Show();
+
        
             }
             

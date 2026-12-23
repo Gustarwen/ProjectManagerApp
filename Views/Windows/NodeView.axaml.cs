@@ -57,6 +57,7 @@ public partial class NodeView : UserControl
             }
         });
     }
+    
     public NodeView(ProjectData data)
     {
         ProjectName = DataBaseController.Projectrepositroy.Query().Where(p=>p.Id == data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault();
@@ -76,6 +77,12 @@ public partial class NodeView : UserControl
            await RunWithLoading(() => Commits.RollBack());
        };
 
+       CloseWindow.Click += (_, _) =>
+       {
+           var window = this.FindAncestorOfType<GarGunNode>();
+           window.Close();
+       };
+       
     }
 
     ~NodeView()
