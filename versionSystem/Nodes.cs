@@ -16,17 +16,20 @@ public class Nodes
 
     public static void CloseNode(string nodeName)
     {
-        string path = (Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-            Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName)))));
+      
+        string path = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))));
         if (!Directory.Exists(path))
         {
-            Console.WriteLine("Could not find node " + nodeName);
+            Console.WriteLine("Could not find node " + path);
             return;
         }
-      
+        Console.WriteLine("26");
         foreach (var node in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
         {
+            Console.WriteLine(node);
+            
             string parent = "";
+            
             if (File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "PARNT")))
             {
                 parent = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "PARNT"));
@@ -46,28 +49,32 @@ public class Nodes
         
 
         List<string> indexOfCommits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))),"index")).ToList();
-        if (indexOfCommits.Count < 0)
+        if (indexOfCommits.Count <= 0)
         {
             Console.WriteLine(
                 "Did you actually change something in .PMVS directory? Bcs there is no way that you actually created a node with zero commits...so...yeah");
             return;
         }
 
-      
+        Console.WriteLine("closing node second stage");
+        
 
-        Dictionary<string, string> firstCommit = File
-            .ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", indexOfCommits[0])).Skip(2)
-            .Select(line => line.Split(':', 2)).ToDictionary(p => p[1], p => p[0]);
-        Dictionary<string, string> secondCommit = File
-            .ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", indexOfCommits[^1])).Skip(2)
-            .Select(line => line.Split(':', 2)).ToDictionary(p => p[1], p => p[0]);
+        List<string> finish = CreateFinishCommit( indexOfCommits[0],indexOfCommits[^1]);
+        
 
-        File.WriteAllLines(
-            Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-                Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))), "closed"),
-            CreateFinishCommit(indexOfCommits[0], indexOfCommits[^1]));
-
-
+        string finishName = Program.ByteArrayToString(
+            SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(string.Join("\n", finish))));
+        
+        File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", finishName), finish);
+        File.WriteAllText(Path.Combine(path, "closed"), finishName);
+        File.AppendAllLines(Path.Combine(path,"index"),new string[]{finishName});
+        
+        
+        Console.WriteLine("node was closed forever");
+        
+        
+        JoinAllNodes(nodeName);
+        
 
     }
 
@@ -89,27 +96,46 @@ public class Nodes
     public static void JoinAllNodes(string nodeA)
     {
         string nodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeA)));
+        
         List<string> AllFiles = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "files")).ToList();
+        
         List<string> AllNodes = new();
-        foreach (var file in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
+        
+        List<string> AllCommits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "index")).ToList();
+        Console.WriteLine(110);
+        foreach (var node in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
         {
-            if (!File.Exists(Path.Combine(file, "PARNT"))) continue;
-            if (File.ReadAllText(Path.Combine(file, "PARNT")) != nodeName) continue;
-            if (File.ReadAllText(Path.Combine(file, "closed")) != nodeName) return;
-
-            AllNodes.Add(Path.GetFileName(file));
-            Console.WriteLine(file);
+            Console.WriteLine(node);
+            if (!File.Exists(Path.Combine(node, "PARNT"))) continue;
+            if (File.ReadAllText(Path.Combine(node, "PARNT")) != nodeName) continue;
+            Console.WriteLine("chystam se spojit dve nodes");
+            if (!File.Exists(Path.Combine(node, "closed"))) return;
+            Console.WriteLine("neselhal jsem");
+            AllNodes.Add(Path.GetFileName(node));
+            Console.WriteLine(node);
             
         }
-
+        
         foreach (var node in AllNodes)
         {
             string commitA =File.ReadAllText(Path.Combine(Program.ProjectRoot,".PMVS", "nodes", node, "closed"));
+        
             string commitB = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "closed"));
+       Console.WriteLine( $"Joined {commitA} and {commitB}");
             List<string> finalCommit = Commits.JoinCommits(commitA, commitB);
+            foreach (var line in finalCommit)
+            {
+                Console.WriteLine("final commit + "+ line);
+            }
+
+            string newcommit = Commits.InitializeCommit(finalCommit, $"Joined {commitA} and {commitB}");
+            AllCommits.Add(newcommit);
             
-
-
+            File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "closed"), newcommit);
+            
+            
+            
+            
         }
     }
     public static void JoinNodes(string nodeA, string nodeB)
@@ -189,7 +215,7 @@ public class Nodes
             }
             
             File.WriteAllLines(Path.Combine(".PMVS","commits",nameOfNewCommit),newCommit);
-            File.WriteAllText(Path.Combine(".PMVS","nodes",nameOfParentNode,"index"),nameOfNewCommit);
+            File.AppendAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"index"),new []{nameOfNewCommit});
             File.WriteAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"files"),Files);
             
         }
@@ -202,38 +228,18 @@ public class Nodes
 
     public static List<string> CreateFinishCommit(string a, string b)
     {
-        Dictionary<string, string> firstCommit = File
-            .ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", a)).Skip(2)
-            .Select(line => line.Split(':', 2)).ToDictionary(p => p[1], p => p[0]);
-        Dictionary<string, string> secondCommit = File
-            .ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).Skip(2)
-            .Select(line => line.Split(':', 2)).ToDictionary(p => p[1], p => p[0]);
-        List<string> finishCommit = new();
-        finishCommit.Add(b);
-        finishCommit.Add("");
-        foreach (var key in secondCommit.Keys)
+        var lines = File.ReadAllLines(
+            Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).Skip(2);
+
+        var finish = new List<string> { a, "Finish node" };
+        finish.AddRange(lines); 
+        
+        
+        foreach (var commit in finish)
         {
-            if (firstCommit.ContainsKey(key))
-            {
-                if (firstCommit[key] == secondCommit[key])
-                {
-
-                    finishCommit.Add(firstCommit[key] + ":" + key);
-                    continue;
-
-                }
-
-                string name = "d" + Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(a + b)));
-                File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", name),
-                    DiffFiles.CreateDiffFile(secondCommit[key],
-                        File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", firstCommit[key])).ToList(),
-                        File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", secondCommit[key])).ToList()));
-                finishCommit.Add(name + ":" + key);
-
-            }
+            Console.WriteLine(commit);
         }
-
-        return finishCommit;
+        return finish;
     }
 
     public static void RecursiveLogHistory(string name,string rootOf, int layer, List<string> allNodes, List<bool> drawLine = null)

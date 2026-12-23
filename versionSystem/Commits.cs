@@ -9,6 +9,7 @@ public partial class Commits
     //wh
     public static List<string> MergeCommit(string a, string b)
     {
+        Console.WriteLine("merguju commity");
         int isSameHistory = DiffFiles.IsSameHistory(a, b);
         Console.WriteLine(isSameHistory);
         if (isSameHistory == 1)
@@ -80,9 +81,7 @@ public partial class Commits
             string hashOfFile = Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
             if (File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "o" + hashOfFile)))
             {
-                filesPaths.Add(hashOfFile + ":" + Path.GetRelativePath(pathOrigin, file));
-                Console.WriteLine(hashOfFile);
-            }
+                filesPaths.Add(hashOfFile + ":" + Path.GetRelativePath(pathOrigin, file)); }
 
         }
 
@@ -178,6 +177,7 @@ public partial class Commits
     {
         List<string> first = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", a)).ToList();
         List<string> second = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).ToList();
+        
         List<string> newCommit = new();
         Dictionary<string, string> files1 = new();
         Dictionary<string, string> files2 = new();
@@ -194,6 +194,7 @@ public partial class Commits
 
         foreach (string key in files1.Keys)
         {
+            Console.WriteLine("suuper");
             if (files2.ContainsKey(key))
             {
                 if (files2[key] != files1[key])
@@ -235,7 +236,6 @@ public partial class Commits
     public static string cleanPathFromDots(string path)
     {
         //comment
-        Console.WriteLine("Aktualni path je"+path);
         string[] array = path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         string finalPath = string.Empty;
         foreach (string item in array)
@@ -254,7 +254,7 @@ public partial class Commits
         List<string> list = new();
         //get last commit from actually node
         string prefix = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-            File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "index")).ToList()[^1];
+            File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "index")).ToList().LastOrDefault();
         //adding last commit and message in front of file representing new commit
         list.Add(prefix);
         list.Add(message);
@@ -271,9 +271,7 @@ public partial class Commits
         
         List<string> FilesToHandle = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
             File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), "files")).ToList();
-        Console.WriteLine( "aktualni node je "+File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")));
-        
-        Console.WriteLine(prefix);
+       
         //gets previous commits files
         Dictionary<string, string> previousCommit =
             File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", prefix)).Skip(2).Select(p => p.Split(':', 2))
@@ -282,11 +280,12 @@ public partial class Commits
         foreach (string file in FilesToHandle)
         {
             
+            if (!File.Exists(Path.Combine(file))) continue;
             string name = Path.GetFileName(file);
-            if (previousCommit.ContainsKey(file))
+            if (previousCommit.ContainsKey(cleanPathFromDots(file) ))
             {
-                if (!File.Exists(Path.Combine(file))) continue;
-                if (previousCommit[file].Substring(1) ==
+                
+                if (previousCommit[cleanPathFromDots(file)].Substring(1) ==
                     Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
                 {
                     list.Add(previousCommit[file] + ":" + file);
@@ -305,7 +304,7 @@ public partial class Commits
                     }
                     else
                     {
-                        if (previousCommit[file][0] == 'd')
+                        if (previousCommit[cleanPathFromDots(file)][0] == 'd')
                         {
 
                             List<string> OldFile = DiffFiles.BackTraceFile(previousCommit[file]);
@@ -316,10 +315,10 @@ public partial class Commits
                         }
                         else
                         {
-                            List<string> OldFile = DiffFiles.BackTraceFile(previousCommit[file]);
+                            List<string> OldFile = DiffFiles.BackTraceFile(previousCommit[cleanPathFromDots(file)]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
                             File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "d" + diffname),
-                                DiffFiles.CreateDiffFile(previousCommit[file], OldFile, NewFile));
+                                DiffFiles.CreateDiffFile(previousCommit[cleanPathFromDots(file)], OldFile, NewFile));
                             list.Add("d" + diffname + ":" + file);
 
                         }
@@ -329,7 +328,6 @@ public partial class Commits
             else
             {
                 if (!File.Exists(file)) continue;
-                Console.WriteLine("file existuje");
                 string diffname = Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower();
 
                 string originalFile = Directory
@@ -369,6 +367,14 @@ public partial class Commits
 
     }
 
+    public static string InitializeCommit(List<string> theCommit,string commitMessage)
+    {
+        commitMessage += DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        string commithash = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(commitMessage)));
+        File.WriteAllLines(Path.Combine(Program.ProjectRoot,".PMVS", "commits", commithash),theCommit);
+        return commithash;
+    }
+    
     public static void RollBack()
     {
         List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",File.ReadAllText(Path.Combine(".PMVS","WHERE")),"index")).ToList();
