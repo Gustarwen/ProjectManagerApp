@@ -76,7 +76,7 @@ public partial class task : UserControl
                    
                 });
                 GarGunNode node =  GarGunNode.OpenDialog_Click(data,this.FindAncestorOfType<Window>());
-                  
+                if (node == null) return;
               
                 node.Closed += (s, e) => {Directory.SetCurrentDirectory(current); };
 
