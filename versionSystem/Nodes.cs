@@ -85,7 +85,33 @@ public class Nodes
         Console.WriteLine("This node is not exists");
         return false;
     }
-    
+
+    public static void JoinAllNodes(string nodeA)
+    {
+        string nodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeA)));
+        List<string> AllFiles = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "files")).ToList();
+        List<string> AllNodes = new();
+        foreach (var file in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
+        {
+            if (!File.Exists(Path.Combine(file, "PARNT"))) continue;
+            if (File.ReadAllText(Path.Combine(file, "PARNT")) != nodeName) continue;
+            if (File.ReadAllText(Path.Combine(file, "closed")) != nodeName) return;
+
+            AllNodes.Add(Path.GetFileName(file));
+            Console.WriteLine(file);
+            
+        }
+
+        foreach (var node in AllNodes)
+        {
+            string commitA =File.ReadAllText(Path.Combine(Program.ProjectRoot,".PMVS", "nodes", node, "closed"));
+            string commitB = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "closed"));
+            List<string> finalCommit = Commits.JoinCommits(commitA, commitB);
+            
+
+
+        }
+    }
     public static void JoinNodes(string nodeA, string nodeB)
     {
         string pathA = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create()

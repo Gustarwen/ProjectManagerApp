@@ -174,7 +174,7 @@ public partial class Commits
         }
     }
 
-    public static void JoinCommits(string a, string b)
+    public static List<string> JoinCommits(string a, string b)
     {
         List<string> first = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", a)).ToList();
         List<string> second = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).ToList();
@@ -215,6 +215,7 @@ public partial class Commits
             }
 
             newCommit.Add(files1[key] + ":" + key);
+            
 
         }
 
@@ -225,6 +226,8 @@ public partial class Commits
                 newCommit.Add(files2[key]);
             }
         }
+
+        return newCommit;
 
 
 
@@ -364,6 +367,19 @@ public partial class Commits
         return commitName;
 
 
+    }
+
+    public static void RollBack()
+    {
+        List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",File.ReadAllText(Path.Combine(".PMVS","WHERE")),"index")).ToList();
+        
+        string commitHash = commits.LastOrDefault();
+        if (commitHash == null || commits.Count<2) return;
+        File.Delete(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitHash));
+        commits.Remove(commitHash);
+        File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",File.ReadAllText(Path.Combine(".PMVS","WHERE")),"index"), commits);
+        
+        
     }
 
     public static void LastCommitRecapitulation(string node)
