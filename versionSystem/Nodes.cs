@@ -24,17 +24,14 @@ public class Nodes
             Console.WriteLine("Could not find node " + path);
             return;
         }
-        Console.WriteLine("26");
         foreach (var node in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
         {
-            Console.WriteLine(node);
             
             string parent = "";
             
             if (File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "PARNT")))
             {
                 parent = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "PARNT"));
-                Console.WriteLine(parent + " "+Path.GetFileName(path));
                 if (parent == Path.GetFileName(path))
                 {
                     if (!File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", node, "closed")))
@@ -57,7 +54,7 @@ public class Nodes
             return;
         }
 
-        Console.WriteLine("closing node second stage");
+  ==
         
 
         List<string> finish = CreateFinishCommit( indexOfCommits[0],indexOfCommits[^1]);
@@ -69,9 +66,6 @@ public class Nodes
         File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", finishName), finish);
         File.WriteAllText(Path.Combine(path, "closed"), finishName);
         File.AppendAllLines(Path.Combine(path,"index"),new string[]{"\n",finishName});
-        
-        
-        Console.WriteLine("node was closedd forever");
         
         
         JoinAllNodes(nodeName);
@@ -90,7 +84,6 @@ public class Nodes
             }
             
         }
-        Console.WriteLine("This node is not exists");
         return false;
     }
 
@@ -103,17 +96,12 @@ public class Nodes
         List<string> AllNodes = new();
         
         List<string> AllCommits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "index")).ToList();
-        Console.WriteLine(110);
         foreach (var node in Directory.GetDirectories(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes")))
         {
-            Console.WriteLine(node);
             if (!File.Exists(Path.Combine(node, "PARNT"))) continue;
             if (File.ReadAllText(Path.Combine(node, "PARNT")) != nodeName) continue;
-            Console.WriteLine("chystam se spojit dve nodes");
             if (!File.Exists(Path.Combine(node, "closed"))) return;
-            Console.WriteLine("neselhal jsem");
             AllNodes.Add(Path.GetFileName(node));
-            Console.WriteLine(node);
             
         }
         
@@ -129,11 +117,6 @@ public class Nodes
                 string fileName = line.Split(':',2)[1];
                 if(!AllFiles.Contains(fileName))AllFiles.Add(fileName);
             }
-            foreach (var line in finalCommit)
-            {
-                Console.WriteLine("final commit + "+ line);
-            }
-
             string newcommit = Commits.InitializeCommit(finalCommit, $"Joined {commitA} and {commitB}");
             AllCommits.Add(newcommit);
             File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "files"),AllFiles);
@@ -165,7 +148,6 @@ public class Nodes
                 File.ReadLines(Path.Combine(PathB, "PARNT")).First()) return;
           string commitA = Path.GetFileName(File.ReadLines(Path.Combine(pathA,"closed")).First());
           string commitB = Path.GetFileName(File.ReadLines(Path.Combine(PathB,"closed")).First());
-          Console.WriteLine(commitA);
 
           
             Dictionary<string,string> files = new();
@@ -208,7 +190,6 @@ public class Nodes
                 }
                 
             }
-            Console.WriteLine(files.Count);
             string nameOfNewCommit = Commits.CreateCommit(new [] {"",$"Joining nodes {nodeA}, {nodeB}"});
             List<string> newCommit = new();
             File.WriteAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"files"),files.Keys.Prepend(messateOfParentNode));
@@ -227,8 +208,7 @@ public class Nodes
         }
         else
         {
-            Console.WriteLine( Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeB))));
-            Console.WriteLine("your nodes aren`t closed or dont have smae parent");
+            Console.WriteLine("your nodes aren`t closed or dont have same parent");
         }
     }
 
