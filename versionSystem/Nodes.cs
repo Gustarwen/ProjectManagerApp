@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Reflection.Metadata.Ecma335;
+using System.Security.Cryptography;
 using System.Text;
 using Spectre.Console;
 
@@ -67,10 +68,10 @@ public class Nodes
         
         File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", finishName), finish);
         File.WriteAllText(Path.Combine(path, "closed"), finishName);
-        File.AppendAllLines(Path.Combine(path,"index"),new string[]{finishName});
+        File.AppendAllLines(Path.Combine(path,"index"),new string[]{"\n",finishName});
         
         
-        Console.WriteLine("node was closed forever");
+        Console.WriteLine("node was closedd forever");
         
         
         JoinAllNodes(nodeName);
@@ -121,8 +122,13 @@ public class Nodes
             string commitA =File.ReadAllText(Path.Combine(Program.ProjectRoot,".PMVS", "nodes", node, "closed"));
         
             string commitB = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "closed"));
-       Console.WriteLine( $"Joined {commitA} and {commitB}");
             List<string> finalCommit = Commits.JoinCommits(commitA, commitB);
+            foreach (var line in finalCommit.Skip(2))
+            {
+                if (line.Split(":").Length < 2) continue;
+                string fileName = line.Split(':',2)[1];
+                if(!AllFiles.Contains(fileName))AllFiles.Add(fileName);
+            }
             foreach (var line in finalCommit)
             {
                 Console.WriteLine("final commit + "+ line);
@@ -130,7 +136,8 @@ public class Nodes
 
             string newcommit = Commits.InitializeCommit(finalCommit, $"Joined {commitA} and {commitB}");
             AllCommits.Add(newcommit);
-            
+            File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "files"),AllFiles);
+            File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "index"),AllCommits);
             File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "closed"), newcommit);
             
             
@@ -213,7 +220,6 @@ public class Nodes
                    newCommit.Add(file.Key+":"+file.Value);
                    Files.Add(file.Key);
             }
-            
             File.WriteAllLines(Path.Combine(".PMVS","commits",nameOfNewCommit),newCommit);
             File.AppendAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"index"),new []{nameOfNewCommit});
             File.WriteAllLines(Path.Combine(".PMVS","nodes",nameOfParentNode,"files"),Files);
@@ -423,9 +429,7 @@ public class Nodes
         {
             return;
         }
-
-        Console.WriteLine(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
-            Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])))));
+        
         if (Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
                 Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1]))))))
         {
@@ -460,6 +464,7 @@ public class Nodes
                 
                 List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
                     computeHash, "index")).ToList();
+                Commits.CommitRecovery(commits[^1]);
                 File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"),
                     computeHash);
             }
@@ -468,7 +473,7 @@ public class Nodes
                 Console.WriteLine(e.Message);
             }
 
-            Console.WriteLine("Node created");
+   
         }
         
     }

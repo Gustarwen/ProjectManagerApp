@@ -179,16 +179,19 @@ public partial class Commits
         List<string> second = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).ToList();
         
         List<string> newCommit = new();
+        newCommit.Add("init");
+        newCommit.Add("Joined two commits");
         Dictionary<string, string> files1 = new();
         Dictionary<string, string> files2 = new();
         foreach (string file in first.Skip(2))
         {
-
+            if(file.Split(":").Length < 2) continue;
             files1.Add(file.Split(':')[1], file.Split(':')[0]);
         }
 
         foreach (string file in second.Skip(2))
         {
+            if (files2.ContainsKey(file.Split(':')[1])) continue;
             files2.Add(file.Split(':')[1], file.Split(':')[0]);
         }
 
@@ -199,17 +202,6 @@ public partial class Commits
             {
                 if (files2[key] != files1[key])
                 {
-                    if ((files1[key][0] == 'o' && files2[key][0] == 'd'))
-                    {
-                        newCommit.Add(files2[key]);
-                        continue;
-                    }
-                    else if ((files1[key][0] == 'd' && files2[key][0] == 'o'))
-                    {
-                        newCommit.Add(files1[key]);
-                        continue;
-                    }
-
                     MergeCommit(files1[key], files2[key]);
                     continue;
                 }
@@ -227,7 +219,7 @@ public partial class Commits
                 newCommit.Add(files2[key]);
             }
         }
-
+        
         return newCommit;
 
 
@@ -288,7 +280,7 @@ public partial class Commits
                 if (previousCommit[cleanPathFromDots(file)].Substring(1) ==
                     Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
                 {
-                    list.Add(previousCommit[file] + ":" + file);
+                    list.Add(previousCommit[cleanPathFromDots(file)] + ":" + file);
 
                 }
                 else
