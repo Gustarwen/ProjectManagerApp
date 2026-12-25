@@ -7,7 +7,7 @@ namespace versionSystem;
 public partial class Commits
 {
     //wh
-    public static List<string> MergeCommit(string a, string b)
+    public static List<string> MergeCommit(string a, string b, int TerminalOrApplication)
     {
         Console.WriteLine("merguju commity");
         int isSameHistory = DiffFiles.IsSameHistory(a, b);
@@ -31,8 +31,17 @@ public partial class Commits
                 file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
             }
 
-            Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a),
-                Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(".PMVS","objects",file));
+            if (TerminalOrApplication == 0)
+            {
+                Nodes.ResulterInTerminal( Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a),
+                    Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
+            }
+            else
+            {
+                Console.WriteLine("application");
+            }
+      
+            
         }
 
         return new();
@@ -172,7 +181,7 @@ public partial class Commits
         }
     }
 
-    public static List<string> JoinCommits(string a, string b)
+    public static List<string> JoinCommits(string a, string b,int TerminalOrApplication = 0)
     {
         List<string> first = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", a)).ToList();
         List<string> second = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).ToList();
@@ -201,7 +210,7 @@ public partial class Commits
             {
                 if (files2[key] != files1[key])
                 {
-                    MergeCommit(files1[key], files2[key]);
+                    MergeCommit(files1[key], files2[key],  TerminalOrApplication);
                     continue;
                 }
             }

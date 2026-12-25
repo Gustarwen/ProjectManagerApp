@@ -17,7 +17,7 @@ public class Nodes
     }
     
         
-    public static void CloseNode(string nodeName)
+    public static void CloseNode(string nodeName, int TerminalApplication = 0)
     {
       
         string path = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))));
@@ -69,7 +69,7 @@ public class Nodes
         File.AppendAllLines(Path.Combine(path,"index"),new string[]{"\n",finishName});
         
         
-        JoinAllNodes(nodeName);
+        JoinAllNodes(nodeName,TerminalApplication);
         
 
     }
@@ -88,7 +88,7 @@ public class Nodes
         return false;
     }
 
-    public static void JoinAllNodes(string nodeA)
+    public static void JoinAllNodes(string nodeA,int TerminalApplication)
     {
         string nodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeA)));
         
@@ -111,7 +111,7 @@ public class Nodes
             string commitA =File.ReadAllText(Path.Combine(Program.ProjectRoot,".PMVS", "nodes", node, "closed"));
         
             string commitB = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", nodeName, "closed"));
-            List<string> finalCommit = Commits.JoinCommits(commitA, commitB);
+            List<string> finalCommit = Commits.JoinCommits(commitA, commitB,TerminalApplication);
             foreach (var line in finalCommit.Skip(2))
             {
                 if (line.Split(":").Length < 2) continue;
@@ -174,7 +174,7 @@ public class Nodes
                 if (files.ContainsKey(parsed[1]))
                 {
                   
-                    var mergedFile = Commits.MergeCommit(parsed[0],files[parsed[1]]);
+                    var mergedFile = Commits.MergeCommit(parsed[0],files[parsed[1]],0);
                     List<byte> bytes = new();
                     foreach (var line in mergedFile)
                     {
@@ -360,47 +360,139 @@ public class Nodes
         return new ConflictInfo(filepath1, filepath2, originalFile,
             First, Second, Original,FirstDiff, SecondDiff, allChanges);
     }
-    public static void ResulterInTerminal(ConflictInfo info)
+
+    public static List<string> ResulterInTerminal(ConflictInfo info)
     {
+        List<string> ResultedConflict = new();
         Table table = new Table();
         table.AddColumn(Path.GetFileName(info.nodeA));
-        table.AddColumn(Path.GetFileName(info.original));
+        table.AddColumn(Path.GetFileName("original"));
         table.AddColumn(Path.GetFileName(info.nodeB));
 
-        int first = 0;
-        int second = 0;
+        int first = 1;
+        int second = 1;
         int original = 0;
         int line = 0;
         char ins1;
         char ins2;
-        while (first < info.FirstDiff.Count || second < info.SecondDiff.Count || original < info.Original.Count)
+        string column1 = "";
+        string column2 = "";
+        string column3 = "";
+        while (first < info.FirstDiff.Count || second < info.SecondDiff.Count || line < info.Original.Count)
         {
+            Console.WriteLine($"cycle {line} {first} {second}");
+            column1 = "";
+            column2 = "";
+            column3 = "";
             ins2 = ' ';
+
             ins1 = ' ';
-            
+
             if (first < info.FirstDiff.Count)
             {
-                string[] thisLine = info.FirstDiff[first].Split(":",3);
-                if(int.Parse(thisLine[0])<line)
+                string[] thisLine = info.FirstDiff[first].Split(":", 3);
+                if (thisLine.Length < 2)
                 {
-                    ins1 = ' ';
+                    first++;
                 }
-                
+                else
+                {
+                    if (int.Parse(thisLine[0]) <= line)
+                    {
+                        ins1 = thisLine[1][0];
+                        first++;
+                    }
+                }
+              
+
             }
 
-            if (second < info.SecondDiff.Count)
+            if (second< info.SecondDiff.Count)
             {
-                string[] thisLine = info.SecondDiff[second].Split(":",3);
-                if (int.Parse(thisLine[0]) < line)
+                string[] thisLine = info.SecondDiff[second].Split(":", 3);
+                if (thisLine.Length < 2)
                 {
-                    ins2 = ' ';
+                    second++;
+                }
+                else
+                {
+                    if (int.Parse(thisLine[0]) <= line)
+                    {
+                        ins2 = thisLine[1][0];
+                        second++;
+                    }
+                }
+               
+            }
+
+            if (line < info.First.Count)
+            {
+
+                column1 = info.First[line];
+                
+                if (ins1 == '+')
+                {
+                    column1 = "[white on green]" + info.First[line] + "[/]";
                 }
             }
+
+            if (line < info.Original.Count)
+            {
+                column2 = info.Original[line];
+                if (ins2 == '-' || ins1 == '-')
+                {
+                    column2 = "[white on red]" + info.Original[line] + "[/]";
+                }
+            }
+
+            if (line < info.Second.Count)
+            {
+                column3 = info.Second[line];
+                if (ins2 == '+')
+                {
+                    column3 = "[white on green]" + info.Second[line] + "[/]";
+                }
+              
+            }
+            Console.WriteLine($"ins1='{ins1}' ins2='{ins2}' first={first}/{info.FirstDiff.Count} second={second}/{info.SecondDiff.Count}");
+            line++;
+            table.AddRow(column1, column2, column3);
+          
+
+
         }
-    
-        return;
+        AnsiConsole.Write(table);
+
+        for (int i = 0; i < info.Changes.Count; i++)
+        {
+            string change =  info.Changes[i];
+            string choice = "";
+            if (change.Split(":")[1][0] == '+')
+            {
+                choice = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>().Title($"[green]Keep this change?:{change} [/]")
+                        .AddChoices("Keep", "Left"));
+            }
+
+            if (change.Split(":")[1][0] == '-')
+            {
+                choice = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>().Title("[red]Keep this change?[/]")
+                        .AddChoices("Keep", "Left"));
+            }
+
+
+            if (choice != "Keep")
+            {
+                info.Changes.RemoveAt(i);
+                i--;
+            }
+
+           
+        }
+        return info.Changes;
     }
-    //TIP: it will take files, that have to be commited
+
 
 
     public static void CreateNode(string[] args)
