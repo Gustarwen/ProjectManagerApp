@@ -103,7 +103,6 @@ public partial class Commits
         while (actuallcommit!="init"&&actuallcommit!=null)
         {
             
-            Console.WriteLine(actuallcommit);
             commits.Add(actuallcommit);
             actuallcommit = File.ReadLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", actuallcommit))
                 .ElementAtOrDefault(0);
@@ -191,13 +190,13 @@ public partial class Commits
 
         foreach (string file in second.Skip(2))
         {
+            if (file.Split(':').Length < 2) continue;
             if (files2.ContainsKey(file.Split(':')[1])) continue;
             files2.Add(file.Split(':')[1], file.Split(':')[0]);
         }
 
         foreach (string key in files1.Keys)
         {
-            Console.WriteLine("suuper");
             if (files2.ContainsKey(key))
             {
                 if (files2[key] != files1[key])
@@ -335,7 +334,6 @@ public partial class Commits
                     newObject.AddRange(File.ReadAllLines(file));
                     File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "o" + diffname), newObject);
                     list.Add("o" + diffname + ":" +cleanPathFromDots(file));
-                    Console.WriteLine(file + " "+cleanPathFromDots(file));
                 }
             }
 
@@ -397,11 +395,6 @@ public partial class Commits
         //added was file, that is in commit, but is not exists in prev commit
         add = WithTHis.Except(CompareThis).Count();
         removed = CompareThis.Except(WithTHis).Count();
-        foreach (var file in CompareThis.Except(WithTHis))
-        {
-            Console.WriteLine(file);
-        }
-        Console.WriteLine($"{removed} {add}");
        var table = new Table();
        table.AddColumn("Removed");
        table.AddColumn("Added");

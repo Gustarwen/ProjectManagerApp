@@ -14,7 +14,8 @@ public class Nodes
         Program.CopyDirectory(File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")), path[1],
             Path.Combine(Program.ProjectRoot, ".PMVS", "objects"));
     }
-
+    
+        
     public static void CloseNode(string nodeName)
     {
       
@@ -53,8 +54,7 @@ public class Nodes
                 "Did you actually change something in .PMVS directory? Bcs there is no way that you actually created a node with zero commits...so...yeah");
             return;
         }
-
-  ==
+        
         
 
         List<string> finish = CreateFinishCommit( indexOfCommits[0],indexOfCommits[^1]);
@@ -128,6 +128,9 @@ public class Nodes
             
         }
     }
+    
+    
+    
     public static void JoinNodes(string nodeA, string nodeB)
     {
         string pathA = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create()
@@ -292,7 +295,19 @@ public class Nodes
 
     }
 
-    public static List<string> ConflictResulter(string filepath1, string filepath2, string originalFile)
+    public record ConflictInfo(
+        string nodeA,
+        string nodeB,
+        string original,
+        List<string> First,
+        List<string> Second,
+        List<string> Original,
+        List<string> FirstDiff,
+        List<string> SecondDiff,
+        List<string> Changes
+            
+        );
+    public static ConflictInfo ConflictResulter(string filepath1, string filepath2, string originalFile)
     {
         Console.OutputEncoding = Encoding.UTF8;
         var table = new Table()
@@ -313,8 +328,8 @@ public class Nodes
         //to je asi realne vse
       
        
-        int diffFile1 = 0;
-        int diffFile2 = 0;
+        int diffFile1 = 1;
+        int diffFile2 = 1;
         string[] line;
         
         int firstDiffNextLine = 0;
@@ -323,19 +338,20 @@ public class Nodes
         char action2 = ' ';
         for (int i = 0; i < Math.Max(File.ReadAllLines(originalFile).Length,Math.Max(First.Count,Second.Count)); i++)
         {
+
             if(diffFile1 <FirstDiff.Count)
             {
-                line = FirstDiff[diffFile1].Split(":");
+                line = FirstDiff[diffFile1].Split(":",3);
                 if (line.Length >= 3)
                 {
                        
                     firstDiffNextLine = int.Parse(line[0]);
-                    if (firstDiffNextLine <= i)
-                    {
+                    Console.WriteLine("this is conflict resutler");
                         newFile.Add(FirstDiff[diffFile1]);
+                        
                         action1 = line[1][0];
                         diffFile1++;
-                    }
+                    
                 }
               
                 
@@ -343,65 +359,82 @@ public class Nodes
                 
             if(diffFile2 <SecondDiff.Count)
             {
-                line = SecondDiff[diffFile2].Split(":");
+                line = SecondDiff[diffFile2].Split(":",3);
                 if (line.Length >= 3)
                 {
                     secondDiffNextLine = int.Parse(line[0]);
-                    if (secondDiffNextLine <= i)
-                    {
+                   
+                    
                         newFile.Add(SecondDiff[diffFile2]);
                         action2 = line[1][0];
                         diffFile2++;
-                    }
+                    
                 }
               
                 
             }
             string[] row = new string[3]{"","",""};
-            if(First.Count>i)row[0] =    Markup.Escape(First[i]);
-            if(Original.Count>i)row[1] = Markup.Escape(Original[i]);
-            if(Second.Count>i)row[2] =   Markup.Escape(Second[i]);
-            if (action1 == '-' || action2 == '-')
-            {
-                row[1] = "[white on red]"+row[1] + "[/]";
-            }
-            if(action1 == '+'){row[0]="[white on green]"+row[0] + "[/]";}
-            if(action2 == '+'){row[2]="[white on green]"+row[2] + "[/]";}
-
-                
             table.AddRow(row);
             action1 = ' ';
             action2 = ' ';
 
                 
         }
-        
-            
-        AnsiConsole.Write(table);
-        Console.WriteLine(newFile.Count);
-        for (int i = 0; i < newFile.Count; i++)
-        {
-            string choice = "";
-            if (newFile[i].Split(":")[1][0] == '-')
-            {
-                choice =AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[red]"+Markup.Escape(newFile[i])+"[/]")
-                    .AddChoices(new string[] { "Keep", "Left" }));
-            }
-            else
-            {
-                choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
-                    .Title("[green]" + Markup.Escape(newFile[i]) + "[/]")
-                    .AddChoices(new string[] { "Keep", "Left" }));
-            }
-            if(choice == "Left"){newFile.RemoveAt(i);}
 
+        return  new(filepath1, filepath2, originalFile, First, Second, Original,FirstDiff,SecondDiff,newFile);
+
+
+
+
+    }
+
+    public static void ResulterInTerminal(ConflictInfo info)
+    {
+        Table table = new Table();
+        table.AddColumn(Path.GetFileName(info.nodeA));
+        table.AddColumn(Path.GetFileName(info.original));
+        table.AddColumn(Path.GetFileName(info.nodeB));
+
+        int first = 0;
+        int second = 0;
+        int original = 0;
+        int line = 0;
+        while (first < info.FirstDiff.Count || second < info.SecondDiff.Count || original < info.Original.Count)
+        {
+                int firstLine = 0;
+                while (firstLine <= line)
+                {
+                    if (info.First.Count > first)
+                    {
+                        string[] thisLine = info.First[first].Split(":", 3);
+                        firstLine = int.Parse(thisLine[0]);
+                        if (firstLine <= line)
+                        {
+                            char action = thisLine[1][0];
+                            switch (action)
+                            {
+                                case '+':
+
+                                    break;
+                                case '-': break;
+
+                            }
+                        }
+
+
+
+
+
+
+                    }
+                }
 
         }
-        
-        
-        return newFile; 
+    
+        return;
     }
-    //create a node
+    //TIP: it will take files, that have to be commited
+
 
     public static void CreateNode(string[] args)
     {
