@@ -70,7 +70,9 @@ public partial class NodeView : UserControl
        Create.Click += async (_, _) =>
            await RunWithLoading(() => Commits.CreateCommit(new[] { "", "random" }));
        Close.Click += async (_, _) =>
-           await RunWithLoading(() => Nodes.CloseNode(data.Name));
+           
+           await RunWithLoading(() => Nodes.CloseNode(data.Name,1));
+       
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));
        RollBack.Click += async (_, _) =>
        {
