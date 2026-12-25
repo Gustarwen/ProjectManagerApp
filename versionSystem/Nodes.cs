@@ -1,6 +1,7 @@
 ﻿using System.Reflection.Metadata.Ecma335;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.VisualBasic.CompilerServices;
 using Spectre.Console;
 
 namespace versionSystem;
@@ -307,87 +308,58 @@ public class Nodes
         List<string> Changes
             
         );
+
     public static ConflictInfo ConflictResulter(string filepath1, string filepath2, string originalFile)
     {
-        Console.OutputEncoding = Encoding.UTF8;
-        var table = new Table()
-            .AddColumn(Path.GetFileName(filepath1))
-            .AddColumn("Original")
-            .AddColumn(Path.GetFileName(filepath2));
-        List<string> newFile = new();
-       
         List<string> First = DiffFiles.BackTraceFile(filepath1);
         List<string> Second = DiffFiles.BackTraceFile(filepath2);
-        List<string> Original = File.ReadAllLines(originalFile).ToList();
-        List<string> FirstDiff = DiffFiles.CreateDiffFile(Path.GetFileName(filepath1), Original, DiffFiles.BackTraceFile(filepath1)).ToList();
-        List<string> SecondDiff = DiffFiles.CreateDiffFile(Path.GetFileName(filepath2), Original, DiffFiles.BackTraceFile(filepath2)).ToList();
-       
-
-        //prosim te... vrat se potom sem...tady to dodelej.
-        //kazdy radek se zmenou bude obsahovat barvu...aby uzivatel vedel co se tam pridava
-        //to je asi realne vse
-      
-       
-        int diffFile1 = 1;
-        int diffFile2 = 1;
-        string[] line;
-        
-        int firstDiffNextLine = 0;
-        int secondDiffNextLine = 0;
-        char action1 = ' ';
-        char action2 = ' ';
-        for (int i = 0; i < Math.Max(File.ReadAllLines(originalFile).Length,Math.Max(First.Count,Second.Count)); i++)
+        List<string> allChanges = new();
+        List<string> Original = File.ReadAllLines(Path.Combine(Program.ProjectRoot,".PMVS","objects",originalFile)).ToList();
+        List<string> FirstDiff = File.ReadAllLines(Path.Combine(Program.ProjectRoot,".PMVS","objects",filepath1)).ToList();
+        List<string> SecondDiff = File.ReadAllLines(Path.Combine(Program.ProjectRoot,".PMVS","objects",filepath2)).ToList();
+        int firstline = 1;
+        int secondline = 1;
+        int first = -1;
+        int second = -1;
+        int line = 0;
+        while (firstline < FirstDiff.Count || secondline < SecondDiff.Count)
         {
-
-            if(diffFile1 <FirstDiff.Count)
+            if (firstline < FirstDiff.Count)
             {
-                line = FirstDiff[diffFile1].Split(":",3);
-                if (line.Length >= 3)
-                {
-                       
-                    firstDiffNextLine = int.Parse(line[0]);
-                    Console.WriteLine("this is conflict resutler");
-                        newFile.Add(FirstDiff[diffFile1]);
-                        
-                        action1 = line[1][0];
-                        diffFile1++;
-                    
-                }
-              
+                first = int.Parse(FirstDiff[firstline].Split(":", 3)[0]);
                 
             }
-                
-            if(diffFile2 <SecondDiff.Count)
-            {
-                line = SecondDiff[diffFile2].Split(":",3);
-                if (line.Length >= 3)
-                {
-                    secondDiffNextLine = int.Parse(line[0]);
-                   
-                    
-                        newFile.Add(SecondDiff[diffFile2]);
-                        action2 = line[1][0];
-                        diffFile2++;
-                    
-                }
-              
-                
-            }
-            string[] row = new string[3]{"","",""};
-            table.AddRow(row);
-            action1 = ' ';
-            action2 = ' ';
 
-                
+            if (secondline < SecondDiff.Count)
+            {
+                second = int.Parse(FirstDiff[firstline].Split(":", 3)[0]);
+            }
+
+            if (second == first)
+            {
+                allChanges.Add(FirstDiff[firstline]);
+                allChanges.Add(SecondDiff[secondline]);
+                firstline++;
+                secondline++;
+            }
+            else
+            {
+                if (second < first)
+                {
+                    allChanges.Add(SecondDiff[secondline]);
+                    secondline++;
+                }
+                else
+                {
+                    allChanges.Add(FirstDiff[firstline]);
+                    firstline++;
+                }
+            }
         }
 
-        return  new(filepath1, filepath2, originalFile, First, Second, Original,FirstDiff,SecondDiff,newFile);
-
-
-
-
+        return new ConflictInfo(filepath1, filepath2, originalFile,
+            First, Second, Original,FirstDiff, SecondDiff, allChanges);
     }
-
     public static void ResulterInTerminal(ConflictInfo info)
     {
         Table table = new Table();
@@ -399,36 +371,31 @@ public class Nodes
         int second = 0;
         int original = 0;
         int line = 0;
+        char ins1;
+        char ins2;
         while (first < info.FirstDiff.Count || second < info.SecondDiff.Count || original < info.Original.Count)
         {
-                int firstLine = 0;
-                while (firstLine <= line)
+            ins2 = ' ';
+            ins1 = ' ';
+            
+            if (first < info.FirstDiff.Count)
+            {
+                string[] thisLine = info.FirstDiff[first].Split(":",3);
+                if(int.Parse(thisLine[0])<line)
                 {
-                    if (info.First.Count > first)
-                    {
-                        string[] thisLine = info.First[first].Split(":", 3);
-                        firstLine = int.Parse(thisLine[0]);
-                        if (firstLine <= line)
-                        {
-                            char action = thisLine[1][0];
-                            switch (action)
-                            {
-                                case '+':
-
-                                    break;
-                                case '-': break;
-
-                            }
-                        }
-
-
-
-
-
-
-                    }
+                    ins1 = ' ';
                 }
+                
+            }
 
+            if (second < info.SecondDiff.Count)
+            {
+                string[] thisLine = info.SecondDiff[second].Split(":",3);
+                if (int.Parse(thisLine[0]) < line)
+                {
+                    ins2 = ' ';
+                }
+            }
         }
     
         return;
