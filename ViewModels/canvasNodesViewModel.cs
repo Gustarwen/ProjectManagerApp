@@ -3,6 +3,7 @@ using System.Linq;
 using Avalonia.Controls;
 using ProjectManager.DataTemplates;
 using ProjectManager.Views;
+using versionSystem;
 
 namespace ProjectManager.ViewModels;
 
@@ -18,6 +19,7 @@ public partial class CanvasNodesViewModel:ViewModelBase
     {
         Window dialog = new NodConfiguration(selectedProject,nodesview);
         dialog.DataContext = this;
+      
         dialog.ShowDialog(root);
         
     }

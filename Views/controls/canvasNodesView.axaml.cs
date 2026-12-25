@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using ProjectManager.DataTemplates;
 using ProjectManager.ViewModels;
+using versionSystem;
 
 namespace ProjectManager.Views;
 
@@ -406,6 +407,7 @@ private void _renderNodes(ProjectData node)
         tasks.Add.Click += (a, v) =>
         {
             Window root = this.FindAncestorOfType<Window>();
+           
             viewModel.showAddDialog((CanvasNodesView)this, root, node);
         };
 

@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using ProjectManager.DataTemplates;
 using ProjectManager.ViewModels;
+using versionSystem;
 
 namespace ProjectManager.Views;
 
@@ -43,6 +44,7 @@ public partial class NodConfiguration : Window
             data.Id = selectedTask.Id;
             string actuallPath = Directory.GetCurrentDirectory();
             Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",DataBaseController.Projectrepositroy.Query().Where(p=>p.Id == selectedTask.ProjectId).Execute().Select(p=>p.Name).ToList().FirstOrDefault()));
+            Nodes.CreateNode(new []{"",selectedTask.Name});
             string parent = DataBaseController.Taskrepository.Query().Where(p => p.Id == selectedTask.ParentId)
                 .Execute().ToList().Select(p => p.Name).FirstOrDefault();
             

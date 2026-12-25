@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="29`0" d:DesignHeight="40"
+             x:Class="ProjectManager.Views.controls.UiElements.Line">
+            <Grid ColumnDefinitions="* Auto Auto" Background="#FFCCCC">
+                <TextBlock>so</TextBlock>
+                <Button Grid.Column="1" Margin="4"><Image><Image.Source><SvgImage Source="../../../Assets/circle-check.svg"></SvgImage></Image.Source></Image></Button>
+                <Button Grid.Column="2" Margin="4"><Image><Image.Source><SvgImage Source="../../../Assets/circle-x.svg"></SvgImage></Image.Source></Image></Button>
+            </Grid>
+</UserControl>
