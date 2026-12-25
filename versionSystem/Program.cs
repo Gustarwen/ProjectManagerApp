@@ -300,7 +300,7 @@ public class Program
             case "--closeNode":
                 Nodes.CloseNode(args[1]); break;
             case "--joinNodes": versionSystem.Nodes.JoinNodes(args[1], args[2]); break;
-            case "--merge": Commits.MergeCommit(args[1], args[2],0); break;
+            case "--merge": Commits.MergeCommit(args[1], args[2],Nodes.ResulterInTerminal); break;
             case "--remove": Remove(); break;
             case "--recovery": versionSystem.Commits.RecoverCommits(args.ToArray()); break;
             case "--node":

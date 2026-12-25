@@ -17,7 +17,7 @@ public class Nodes
     }
     
         
-    public static void CloseNode(string nodeName, int TerminalApplication = 0)
+    public static void CloseNode(string nodeName, Func<Nodes.ConflictInfo,List<string>> TerminalApplication =null)
     {
       
         string path = Path.Combine(Program.ProjectRoot, ".PMVS", "nodes", Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeName))));
@@ -88,7 +88,7 @@ public class Nodes
         return false;
     }
 
-    public static void JoinAllNodes(string nodeA,int TerminalApplication)
+    public static void JoinAllNodes(string nodeA,Func<Nodes.ConflictInfo,List<string>> TerminalApplication =null)
     {
         string nodeName = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(nodeA)));
         
@@ -174,7 +174,7 @@ public class Nodes
                 if (files.ContainsKey(parsed[1]))
                 {
                   
-                    var mergedFile = Commits.MergeCommit(parsed[0],files[parsed[1]],0);
+                    var mergedFile = Commits.MergeCommit(parsed[0],files[parsed[1]],ResulterInTerminal);
                     List<byte> bytes = new();
                     foreach (var line in mergedFile)
                     {

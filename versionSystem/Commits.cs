@@ -7,7 +7,7 @@ namespace versionSystem;
 public partial class Commits
 {
     //wh
-    public static List<string> MergeCommit(string a, string b, int TerminalOrApplication)
+    public static List<string> MergeCommit(string a, string b, Func<Nodes.ConflictInfo,List<string>> TerminalApplication =null)
     {
         Console.WriteLine("merguju commity");
         int isSameHistory = DiffFiles.IsSameHistory(a, b);
@@ -31,16 +31,8 @@ public partial class Commits
                 file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
             }
 
-            if (TerminalOrApplication == 0)
-            {
-                Nodes.ResulterInTerminal( Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a),
-                    Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
-            }
-            else
-            {
-                Console.WriteLine("application");
-            }
-      
+            if (TerminalApplication == null) return new();
+            TerminalApplication(Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a), Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
             
         }
 
@@ -181,7 +173,7 @@ public partial class Commits
         }
     }
 
-    public static List<string> JoinCommits(string a, string b,int TerminalOrApplication = 0)
+    public static List<string> JoinCommits(string a, string b,Func<Nodes.ConflictInfo,List<string>> TerminalApplication =null)
     {
         List<string> first = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", a)).ToList();
         List<string> second = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).ToList();
@@ -210,7 +202,7 @@ public partial class Commits
             {
                 if (files2[key] != files1[key])
                 {
-                    MergeCommit(files1[key], files2[key],  TerminalOrApplication);
+                    MergeCommit(files1[key], files2[key],  TerminalApplication);
                     continue;
                 }
             }
