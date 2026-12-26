@@ -7,9 +7,9 @@ namespace versionSystem;
 public partial class Commits
 {
     //wh
-    public static List<string> MergeCommit(string a, string b, Func<Nodes.ConflictInfo,List<string>> TerminalApplication =null)
+    public static List<string> MergeCommit(string a, string b, Func<Nodes.ConflictInfo,Task<List<string>>> TerminalApplication =null)
     {
-        Console.WriteLine("merguju commity");
+       
         int isSameHistory = DiffFiles.IsSameHistory(a, b);
         Console.WriteLine(isSameHistory);
         if (isSameHistory == 1)
@@ -32,7 +32,9 @@ public partial class Commits
             }
 
             if (TerminalApplication == null) return new();
+          
             TerminalApplication(Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a), Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
+            Console.WriteLine("merguju commity");
             
         }
 
@@ -173,7 +175,7 @@ public partial class Commits
         }
     }
 
-    public static List<string> JoinCommits(string a, string b,Func<Nodes.ConflictInfo,List<string>> TerminalApplication =null)
+    public static List<string> JoinCommits(string a, string b,Func<Nodes.ConflictInfo,Task<List<string>>> TerminalApplication =null)
     {
         List<string> first = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", a)).ToList();
         List<string> second = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).ToList();
