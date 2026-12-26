@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Avalonia.Threading;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -57,7 +59,28 @@ public partial class NodeView : UserControl
             }
         });
     }
-    
+
+    public async System.Threading.Tasks.Task <List<string>> UiInfo(Nodes.ConflictInfo info)
+    {
+        List<string> newFile = new();
+        
+      
+        Dispatcher.InvokeAsync(async ()=>
+        {
+            Console.WriteLine(info.FirstDiff.Count);
+            foreach (var file in info.SecondDiff)
+            {
+                Console.WriteLine(file);
+            }
+            ConflictResulter resulter = new(info);
+            Console.WriteLine("super duper");
+            await resulter.ShowDialog(this.FindAncestorOfType<Window>());
+        });
+        
+        
+        newFile.AddRange(info.FirstDiff);
+        return newFile;
+    }
     public NodeView(ProjectData data)
     {
         ProjectName = DataBaseController.Projectrepositroy.Query().Where(p=>p.Id == data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault();
@@ -71,7 +94,10 @@ public partial class NodeView : UserControl
            await RunWithLoading(() => Commits.CreateCommit(new[] { "", "random" }));
        Close.Click += async (_, _) =>
            
-           await RunWithLoading(() => Nodes.CloseNode(data.Name));
+           await RunWithLoading(() =>
+           {
+               Nodes.CloseNode(data.Name,UiInfo);
+           });
        
        Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager", ProjectName));
        RollBack.Click += async (_, _) =>

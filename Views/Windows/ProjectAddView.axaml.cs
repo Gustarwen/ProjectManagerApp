@@ -88,9 +88,13 @@ public partial class ProjectAddView : Window
                 AllowMultiple = true
        
             });
-            PathToManage.Text = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
-            PathToProject = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
-        };
+            if (files.Result.FirstOrDefault() != null)
+            {
+                PathToManage.Text = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
+                PathToProject = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
+
+            }
+             };
 
     }
 }
