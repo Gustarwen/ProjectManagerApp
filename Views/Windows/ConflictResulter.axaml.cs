@@ -14,7 +14,6 @@ public partial class ConflictResulter : Window
     public ConflictResulter(Nodes.ConflictInfo info)
     {
         InitializeComponent();
-        First.Text = "";
         foreach (var first in info.FirstDiff)
         {
             string[] line = first.Split(":", 3);
@@ -22,27 +21,27 @@ public partial class ConflictResulter : Window
             Console.WriteLine(line[1][0]);
             if (line[1][0] == '+')
             {
-                First.Inlines.Add(new Run(first)
+                First.Children.Add(new Button()
                 {
-                    Foreground = Brushes.Green
+                    Foreground = Brushes.Green,
+                    Content = first
                 });
             }
             if (line[1][0] == '-')
             {
-                First.Inlines.Add(new Run(first)
+                First.Children.Add(new Button()
                 {
-                    Foreground = Brushes.Red
+                    Foreground = Brushes.Red,
+                   Content = first
                 });
             }
           
-           
-            First.Inlines.Add(new LineBreak());
+            
         }
 
         foreach (var original in info.Original)
         {
             Original.Inlines.Add(new Run(original));
-            Original.Inlines.Add(new LineBreak());
         }
 
         foreach (var second in info.SecondDiff)
@@ -52,21 +51,52 @@ public partial class ConflictResulter : Window
             Console.WriteLine(line[1][0]);
             if (line[1][0] == '+')
             {
-                Second.Inlines.Add(new Run(second)
+                Second.Children.Add(new Button()
                 {
-                    Foreground = Brushes.Green
+                    Foreground = Brushes.Green,
+                    Content = second
                 });
             }
             if (line[1][0] == '-')
             {
-                Second.Inlines.Add(new Run(second)
+                Second.Children.Add(new Button()
                 {
-                    Foreground = Brushes.Red
+                    Foreground = Brushes.Red,
+                    Content = second
                 });
             }
-          
-           
-            Second.Inlines.Add(new LineBreak());
+            
+        }
+
+        int origin =0;
+        int diff1 = 0;
+        int diff2 = 0;
+        
+        while (origin<info.Original.Count ||  diff1<info.FirstDiff.Count || diff2<info.SecondDiff.Count)
+        {
+            break;
+
+            if (origin < info.Original.Count)
+            {
+                string [] thisLine = info.Original[origin].Split(":",3);
+               
+                if(thisLine.Length<2)continue;
+                if (int.Parse(thisLine[0])<=origin)
+                {
+                    
+                    Console.WriteLine(info.Original[origin]);
+                    
+                    
+                }
+            }
+            if (diff1 < info.FirstDiff.Count)
+            {
+                
+            }
+            if (diff2 < info.SecondDiff.Count)
+            {
+                
+            }
         }
  
        

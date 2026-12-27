@@ -5,13 +5,17 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ProjectManager.Views.Windows.ConflictResulter"
         Title="ConflictResulter">
-    <Grid ColumnDefinitions="* * *" RowDefinitions="* 9*">
-          <TextBlock Grid.Row="1" x:Name="First">hello</TextBlock> 
-        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="Original">fellow</TextBlock>
-        <TextBlock Grid.Row="1" Grid.Column="2" x:Name="Second">swallow</TextBlock>
+    <Grid ColumnDefinitions="* * *" RowDefinitions="* 9* * 9*">
+        <StackPanel Grid.Row="1" Grid.Column="0" x:Name="First"></StackPanel>
+        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="Original"></TextBlock>
+        <StackPanel Grid.Row="1" Grid.Column="2" x:Name="Second"></StackPanel>
         <Border Grid.Column="0" Background="Black"><TextBlock TextAlignment="Center" Foreground="White">first</TextBlock></Border>
         <Border Grid.Column="1" Background="Black"><TextBlock TextAlignment="Center" Foreground="White">original</TextBlock></Border>
         <Border Grid.Column="2" Background="Black"><TextBlock TextAlignment="Center" Foreground="White">Second</TextBlock></Border>
+        
+        <Border Background="Black" Grid.Row="2" Grid.ColumnSpan="4">
+            <TextBlock Foreground="White" TextAlignment="Center" VerticalAlignment="Center">Finall</TextBlock>
+        </Border>
      
     </Grid>
 </Window>
