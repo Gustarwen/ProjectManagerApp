@@ -173,7 +173,7 @@
                     if (parsed.Length < 2) continue;
                     if (files.ContainsKey(parsed[1]))
                     {
-                      
+                      //super
                         var mergedFile = Commits.MergeCommit(parsed[0],files[parsed[1]],info =>Task.FromResult(ResulterInTerminal(info)));
                         List<byte> bytes = new();
                         foreach (var line in mergedFile)
