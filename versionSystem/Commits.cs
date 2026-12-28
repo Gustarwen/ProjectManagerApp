@@ -282,7 +282,7 @@ public partial class Commits
                 if (previousCommit[cleanPathFromDots(file)].Substring(1) ==
                     Program.ByteArrayToString(SHA256.Create().ComputeHash(File.ReadAllBytes(file))).ToLower())
                 {
-                    list.Add(previousCommit[cleanPathFromDots(file)] + ":" + file);
+                    list.Add(previousCommit[cleanPathFromDots(file)] + ":" + cleanPathFromDots(file));
 
                 }
                 else
@@ -294,18 +294,18 @@ public partial class Commits
                         .FirstOrDefault();
                     if (normalName != null)
                     {
-                        list.Add("o" + normalName + ":" + file);
+                        list.Add("o" + normalName + ":" + cleanPathFromDots(file));
                     }
                     else
                     {
                         if (previousCommit[cleanPathFromDots(file)][0] == 'd')
                         {
 
-                            List<string> OldFile = DiffFiles.BackTraceFile(previousCommit[file]);
+                            List<string> OldFile = DiffFiles.BackTraceFile(previousCommit[cleanPathFromDots(file)]);
                             List<string> NewFile = File.ReadAllLines(file).ToList();
                             File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "d" + diffname),
-                                DiffFiles.CreateDiffFile(previousCommit[file], OldFile, NewFile));
-                            list.Add("d" + diffname + ":" + file);
+                                DiffFiles.CreateDiffFile(previousCommit[cleanPathFromDots(file)], OldFile, NewFile));
+                            list.Add("d" + diffname + ":" + cleanPathFromDots(file));
                         }
                         else
                         {
@@ -313,7 +313,7 @@ public partial class Commits
                             List<string> NewFile = File.ReadAllLines(file).ToList();
                             File.WriteAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", "d" + diffname),
                                 DiffFiles.CreateDiffFile(previousCommit[cleanPathFromDots(file)], OldFile, NewFile));
-                            list.Add("d" + diffname + ":" + file);
+                            list.Add("d" + diffname + ":" + cleanPathFromDots(file));
 
                         }
                     }
