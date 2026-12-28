@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel.__Internals;
+using Durable.ConcurrencyConflictResolvers;
 using versionSystem;
 
 namespace ProjectManager.Views.Windows;
@@ -14,140 +17,109 @@ public partial class ConflictResulter : Window
     public ConflictResulter(Nodes.ConflictInfo info)
     {
         InitializeComponent();
-        List<string> Finally = new List<string>();
-
-        int lineInt =0;
-        int firstInt = 0;
-        int secondInt = 0;
-        char ins1;
-        char ins2;
-        int insertindex1 = 0;
-        int insertindex2 = 0;
-        foreach (var line in info.First){Console.WriteLine(line);}
-        Finally.AddRange(info.Original);
-        foreach (var line in Finally)
+        List<string> FinallDiff = new List<string>(); 
+        List<string> FinallFile = info.Original;
+        int FirstDiff = 1;
+        int SecondDiff = 1;
+        int line = 0;
+        char ins1 = ' ';
+        char ins2 = ' ';
+        //in this while cycle is mistake. When there is change for line, that is - original will be red
+        //when there is change represented by + it will be green if file, that represents it
+        while (line<info.Original.Count||line<info.First.Count||line<info.SecondDiff.Count)
         {
-            Finall.Inlines.Add(new Run(line));
-            Finall.Inlines.Add(new LineBreak());
-        }
-         while (lineInt < info.First.Count || lineInt < info.Second.Count || lineInt < info.Original.Count)
+            ins2 = ' ';
+            ins1 = ' ';
+            if (FirstDiff < info.FirstDiff.Count)
             {
-                Console.WriteLine($"{secondInt} {firstInt} {lineInt}");
-                ins2 = ' ';
-
-                ins1 = ' ';
-
-                if (firstInt < info.FirstDiff.Count)
+                string[] thisLine = info.FirstDiff[FirstDiff].Split(':');
+                if (thisLine.Length < 2)
                 {
-                    string[] thisLine = info.FirstDiff[firstInt].Split(":", 3);
-                    if (thisLine.Length < 2)
-                    {
-                        firstInt++;
-                    }
-                    else
-                    {
-                        if ((insertindex1=int.Parse(thisLine[0])) <= lineInt)
-                        {
-                            ins1 = thisLine[1][0];
-                            firstInt++;
-                        }
-                    }
-                  
-
-                }
-                if (secondInt< info.SecondDiff.Count)
-                {
-                    string[] thisLine = info.SecondDiff[secondInt].Split(":", 3);
-                    if (thisLine.Length < 2)
-                    {
-                        secondInt++;
-                    }
-                    else
-                    {
-                        if (int.Parse(thisLine[0]) <= lineInt)
-                        {
-                            ins2 = thisLine[1][0];
-                            secondInt++;
-                        }
-                    }
-                   
+                    FirstDiff++;
+                    continue;
                 }
 
-                if (lineInt < info.First.Count)
+                if (int.Parse(thisLine[0]) <= line)
                 {
+                    ins1 = thisLine[1][0];
+                    FirstDiff++;
+                }
 
-                    Button change = new Button();
-                    if (ins1 == '+')
-                    {
-                        int index = insertindex1;
-                        int index2 = lineInt;
-                        change.Foreground =  Brushes.Green;
-                        change.Content = info.First[lineInt];
-                        change.Click += (_, _) =>
-                        {
-                            Console.WriteLine(insertindex1 + " " + Finally.Count);
-                            Finally.Insert(index,info.First[index2]);
-                            Finall.Inlines.Clear();
-                            foreach (var line in Finally)
-                            {
-                                Finall.Inlines.Add(new Run(line));
-                                Finall.Inlines.Add(new LineBreak());
-                            }
-                        };
-                    }
-                    if (ins1 == '-')
-                    {
-                        change.Foreground =  Brushes.Red;
-                        change.Content = info.First[lineInt];
-                        change.Click += (_, _) =>
-                        {
-                            int index = insertindex1;
-                            Finally.RemoveAt(index);
-                            Finall.Text = "";
-                            Finall.Inlines.Clear();
-                            foreach (var line in Finally)
-                            {
-                                Finall.Inlines.Add(new Run(line));
-                                Finall.Inlines.Add(new LineBreak());
-                            }
-                        };
-                    }
-                    First.Children.Add(change);
+
+
+            }
+
+            if (SecondDiff < info.SecondDiff.Count)
+            {
+                string[] thisLine = info.SecondDiff[SecondDiff].Split(':');
+                
+                if (thisLine.Length < 2)
+                {
+                    SecondDiff++;
+                    
+                    continue;
+                }
+                if (int.Parse(thisLine[0]) <= line)
+                {
+                    ins2 = thisLine[1][0];
+                    Console.WriteLine(thisLine[0] +" "+ thisLine[1][0]);
+                    SecondDiff++;
+                    
+                    
+                }
+     
+            }
+
+            if (line < info.First.Count)
+            {
+                Run thisLine = new Run(info.First[line]);
+                if (ins1 == '+')
+                {
+                    thisLine.Foreground = Brushes.White;
+                    thisLine.Background = Brushes.DarkGreen;
                     
                 }
                 
-
-                if (lineInt < info.Original.Count)
-                {
-                    Original.Inlines.Add(new Run(info.Original[lineInt]));
-                    Original.Inlines.Add(new LineBreak());
-                }
-
-                if (lineInt < info.Second.Count)
-                {
-                    if (ins2== '+')
-                    {
-                        Second.Children.Add(new Button()
-                        {
-                            Foreground = Brushes.Green,
-                            Content = info.Second[lineInt]
-                        });
-                    }
-                    if (ins2 == '-')
-                    {
-                        Second.Children.Add(new Button()
-                        {
-                            Foreground = Brushes.Red,
-                            Content = info.Second[lineInt]
-                        });
-                    }
-                  
-                }
-                lineInt++;
                 
+                First.Inlines.Add(thisLine);
+                First.Inlines.Add(new LineBreak());
+                
+               
+               
             }
- 
-       
-    
+            if (line < info.Second.Count)
+            {
+                Run thisLine = new Run(info.Second[line]);
+                if (ins1 == '+')
+                {
+                    thisLine.Foreground = Brushes.White;
+                    thisLine.Background = Brushes.DarkGreen;
+                    
+                }
+
+              
+                Second.Inlines.Add(thisLine);
+                Second.Inlines.Add(new LineBreak());
+                
+               
+               
+            }
+
+            if (line < info.Original.Count)
+            {
+                Run thisLine = new Run(info.Original[line]);
+                if (ins1 == '-'||ins2 == '-')
+                {
+                    thisLine.Foreground = Brushes.White;
+                    thisLine.Background = Brushes.DarkRed;
+                }
+                Original.Inlines.Add(thisLine);
+                Original.Inlines.Add(new LineBreak());
+            }
+            
+            line++;
+            
+        }
+
     }
 }
