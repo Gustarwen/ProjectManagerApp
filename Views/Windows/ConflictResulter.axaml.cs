@@ -14,90 +14,138 @@ public partial class ConflictResulter : Window
     public ConflictResulter(Nodes.ConflictInfo info)
     {
         InitializeComponent();
-        foreach (var first in info.FirstDiff)
+        List<string> Finally = new List<string>();
+
+        int lineInt =0;
+        int firstInt = 0;
+        int secondInt = 0;
+        char ins1;
+        char ins2;
+        int insertindex1 = 0;
+        int insertindex2 = 0;
+        foreach (var line in info.First){Console.WriteLine(line);}
+        Finally.AddRange(info.Original);
+        foreach (var line in Finally)
         {
-            string[] line = first.Split(":", 3);
-            if (line.Length < 2 || line[1].Length == 0) continue;
-            Console.WriteLine(line[1][0]);
-            if (line[1][0] == '+')
-            {
-                First.Children.Add(new Button()
-                {
-                    Foreground = Brushes.Green,
-                    Content = first
-                });
-            }
-            if (line[1][0] == '-')
-            {
-                First.Children.Add(new Button()
-                {
-                    Foreground = Brushes.Red,
-                   Content = first
-                });
-            }
-          
-            
+            Finall.Inlines.Add(new Run(line));
+            Finall.Inlines.Add(new LineBreak());
         }
-
-        foreach (var original in info.Original)
-        {
-            Original.Inlines.Add(new Run(original));
-        }
-
-        foreach (var second in info.SecondDiff)
-        {
-            string[] line = second.Split(":", 3);
-            if (line.Length < 2 || line[1].Length == 0) continue;
-            Console.WriteLine(line[1][0]);
-            if (line[1][0] == '+')
+         while (lineInt < info.First.Count || lineInt < info.Second.Count || lineInt < info.Original.Count)
             {
-                Second.Children.Add(new Button()
-                {
-                    Foreground = Brushes.Green,
-                    Content = second
-                });
-            }
-            if (line[1][0] == '-')
-            {
-                Second.Children.Add(new Button()
-                {
-                    Foreground = Brushes.Red,
-                    Content = second
-                });
-            }
-            
-        }
+                Console.WriteLine($"{secondInt} {firstInt} {lineInt}");
+                ins2 = ' ';
 
-        int origin =0;
-        int diff1 = 0;
-        int diff2 = 0;
-        
-        while (origin<info.Original.Count ||  diff1<info.FirstDiff.Count || diff2<info.SecondDiff.Count)
-        {
-            break;
+                ins1 = ' ';
 
-            if (origin < info.Original.Count)
-            {
-                string [] thisLine = info.Original[origin].Split(":",3);
-               
-                if(thisLine.Length<2)continue;
-                if (int.Parse(thisLine[0])<=origin)
+                if (firstInt < info.FirstDiff.Count)
                 {
-                    
-                    Console.WriteLine(info.Original[origin]);
-                    
+                    string[] thisLine = info.FirstDiff[firstInt].Split(":", 3);
+                    if (thisLine.Length < 2)
+                    {
+                        firstInt++;
+                    }
+                    else
+                    {
+                        if ((insertindex1=int.Parse(thisLine[0])) <= lineInt)
+                        {
+                            ins1 = thisLine[1][0];
+                            firstInt++;
+                        }
+                    }
+                  
+
+                }
+                if (secondInt< info.SecondDiff.Count)
+                {
+                    string[] thisLine = info.SecondDiff[secondInt].Split(":", 3);
+                    if (thisLine.Length < 2)
+                    {
+                        secondInt++;
+                    }
+                    else
+                    {
+                        if (int.Parse(thisLine[0]) <= lineInt)
+                        {
+                            ins2 = thisLine[1][0];
+                            secondInt++;
+                        }
+                    }
+                   
+                }
+
+                if (lineInt < info.First.Count)
+                {
+
+                    Button change = new Button();
+                    if (ins1 == '+')
+                    {
+                        int index = insertindex1;
+                        int index2 = lineInt;
+                        change.Foreground =  Brushes.Green;
+                        change.Content = info.First[lineInt];
+                        change.Click += (_, _) =>
+                        {
+                            Console.WriteLine(insertindex1 + " " + Finally.Count);
+                            Finally.Insert(index,info.First[index2]);
+                            Finall.Inlines.Clear();
+                            foreach (var line in Finally)
+                            {
+                                Finall.Inlines.Add(new Run(line));
+                                Finall.Inlines.Add(new LineBreak());
+                            }
+                        };
+                    }
+                    if (ins1 == '-')
+                    {
+                        change.Foreground =  Brushes.Red;
+                        change.Content = info.First[lineInt];
+                        change.Click += (_, _) =>
+                        {
+                            int index = insertindex1;
+                            Finally.RemoveAt(index);
+                            Finall.Text = "";
+                            Finall.Inlines.Clear();
+                            foreach (var line in Finally)
+                            {
+                                Finall.Inlines.Add(new Run(line));
+                                Finall.Inlines.Add(new LineBreak());
+                            }
+                        };
+                    }
+                    First.Children.Add(change);
                     
                 }
-            }
-            if (diff1 < info.FirstDiff.Count)
-            {
+                
+
+                if (lineInt < info.Original.Count)
+                {
+                    Original.Inlines.Add(new Run(info.Original[lineInt]));
+                    Original.Inlines.Add(new LineBreak());
+                }
+
+                if (lineInt < info.Second.Count)
+                {
+                    if (ins2== '+')
+                    {
+                        Second.Children.Add(new Button()
+                        {
+                            Foreground = Brushes.Green,
+                            Content = info.Second[lineInt]
+                        });
+                    }
+                    if (ins2 == '-')
+                    {
+                        Second.Children.Add(new Button()
+                        {
+                            Foreground = Brushes.Red,
+                            Content = info.Second[lineInt]
+                        });
+                    }
+                  
+                }
+                lineInt++;
                 
             }
-            if (diff2 < info.SecondDiff.Count)
-            {
-                
-            }
-        }
  
        
     

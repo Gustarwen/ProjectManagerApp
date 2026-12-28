@@ -16,6 +16,8 @@
         <Border Background="Black" Grid.Row="2" Grid.ColumnSpan="4">
             <TextBlock Foreground="White" TextAlignment="Center" VerticalAlignment="Center">Finall</TextBlock>
         </Border>
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="3" x:Name="Finall" ></TextBlock>
+        
      
     </Grid>
 </Window>

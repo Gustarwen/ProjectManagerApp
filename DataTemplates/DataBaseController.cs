@@ -8,6 +8,7 @@ namespace ProjectManager.DataTemplates;
 
 public class DataBaseController
 {
+    public static void Initialize(){}
     //definice ovladačů pro SQLite databázi
     public static SqliteRepository<ProjectData> Taskrepository = new SqliteRepository<ProjectData>("Data Source=./task.db");
     public static SqliteRepository<Project> Projectrepositroy = new SqliteRepository<Project>("Data Source=./task.db");
