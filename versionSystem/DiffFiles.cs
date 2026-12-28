@@ -62,7 +62,7 @@ public class DiffFiles
                 }
             }
 
-            if (old < oldFile.Count && newf < newFile.Count && oldFile[old] == notChanges[lcs] &&
+            if (lcs<notChanges.Count&& old < oldFile.Count && newf < newFile.Count && oldFile[old] == notChanges[lcs] &&
                 newFile[newf] == notChanges[lcs])
             {
                 
@@ -89,6 +89,7 @@ public class DiffFiles
 
     public static List<string> RecoveryFile(List<string> oldFile, List<string> recoveryFile)
     {
+        
         List<string> NewFile = new();
         int actLine = 0;
         int nextLine = 0;
