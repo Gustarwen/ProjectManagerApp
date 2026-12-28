@@ -29,6 +29,7 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
           </PackageReference>
+          <PackageReference Include="Spectre.Console" Version="0.57.2" />
           <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.2" />
       </ItemGroup>
 
@@ -90,7 +91,8 @@
       </ItemGroup>
 
       <ItemGroup>
-        <ProjectReference Include="..\..\versionSystem\versionSystem\versionSystem.csproj" />
+        <ProjectReference Include="..\ProjectManagerComplete\versionSystem\versionSystem.csproj" />
+        <ProjectReference Include="..\ProjectManagerComplete\versionSystem\versionSystem\versionSystem.csproj" />
       </ItemGroup>
 
       <ItemGroup>

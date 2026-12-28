@@ -32,8 +32,16 @@ public partial class ProjectAddView : Window
         };
         Button.Click += (e, v) =>
         {
+            if (!Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "ProjectManager")))
+            {
+                Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "ProjectManager"));
+            }
             if (ProjectName.Text == null || DeadLineDate.SelectedDate == null) return;
-      
+            string actuallpath = Directory.GetCurrentDirectory();
+            Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager"));
+
             Project project = new Project()
             {
                 Name = ProjectName.Text,
@@ -41,6 +49,7 @@ public partial class ProjectAddView : Window
                 ProjectPath =  PathToProject,
                 Finished = false
             };
+            if (project.ProjectPath == null) project.ProjectPath = versionSystem.Program.ProjectRoot;
             Project withid =DataBaseController.Projectrepositroy.Create(project);
             
             ProjectData projectData = new ()
@@ -55,20 +64,14 @@ public partial class ProjectAddView : Window
             
             MainProjectData mainprojectData = new MainProjectData(projectData);
             DataBaseController.Taskrepository.Create(projectData);
-            if (!Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "ProjectManager")))
-            {
-                Directory.CreateDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "ProjectManager"));
-            }
-            string actuallpath = Directory.GetCurrentDirectory();
-            Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager"));
-            
-            Directory.CreateDirectory(projectData.Name);
-            Console.WriteLine(projectData.Name);
+           
+           
+            Directory.CreateDirectory(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
+            Console.WriteLine(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
             Directory.SetCurrentDirectory(projectData.Name);
+            versionSystem.Program.ProjectRoot =  Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name);
             //there i initialize porject
-            versionSystem.Program.InitializeProject(project.ProjectPath);
+            versionSystem.Program.InitializeProject(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
             versionSystem.Nodes.CreateNode(new []{"",projectData.Name});
             Directory.SetCurrentDirectory(actuallpath);
  
