@@ -50,6 +50,7 @@ public partial class ConflictResulter : Window
             }
             
         }
+        //
 
         int line = 0;
         while (line < info.First.Count || line < info.Second.Count || line < info.Original.Count)
