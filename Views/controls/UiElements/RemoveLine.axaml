@@ -11,7 +11,7 @@
             <Button Grid.Column="1" x:Name="Add" Background="Transparent">
                 <Image >
                     <Image.Source>
-                        <SvgImage Source="../../../Assets/circle-plus.svg" CurrentColor="#CC0000"></SvgImage>
+                        <SvgImage Source="../../../Assets/circle-check.svg" CurrentColor="#CC0000"></SvgImage>
                     </Image.Source>
                 </Image>
             </Button>

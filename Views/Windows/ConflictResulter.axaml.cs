@@ -29,7 +29,7 @@ public partial class ConflictResulter : Window
         {
             string[] thisLine = lines.Split(':');
             if (thisLine.Length < 2) continue;
-            if (thisLine[1][0] == '+') addedDiff1.Add(int.Parse(thisLine[0])+addedDiff1.Count-deleted);
+            if (thisLine[1][0] == '+') addedDiff1.Add(int.Parse(thisLine[0])+addedDiff1.Count);
             else if (thisLine[1][0] == '-')
             {
                 deleted++;
@@ -42,7 +42,7 @@ public partial class ConflictResulter : Window
         {
             string[] thisLine = lines.Split(':');
             if (thisLine.Length < 2) continue;
-            if (thisLine[1][0] == '+') addedDiff2.Add(int.Parse(thisLine[0])+addedDiff2.Count-deleted);
+            if (thisLine[1][0] == '+') addedDiff2.Add(int.Parse(thisLine[0])+addedDiff2.Count);
             else if (thisLine[1][0] == '-')
             {
                 deleted++;

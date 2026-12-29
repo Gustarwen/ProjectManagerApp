@@ -88,6 +88,9 @@
           <DependentUpon>ProjectCardView.axaml</DependentUpon>
           <SubType>Code</SubType>
         </Compile>
+        <Compile Update="Views\controls\UiElements\AddLine.axaml.cs">
+          <DependentUpon>AddLine.axaml</DependentUpon>
+        </Compile>
       </ItemGroup>
 
       <ItemGroup>
