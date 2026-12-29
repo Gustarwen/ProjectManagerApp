@@ -32,9 +32,17 @@ public partial class Commits
             }
 
             if (TerminalApplication == null) return new();
-          
-            TerminalApplication(Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a), Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
-            Console.WriteLine("merguju commity");
+            try
+            {
+                TerminalApplication(Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a),
+                    Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
+                Console.WriteLine("merguju commity");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+           
             
         }
 
@@ -294,7 +302,7 @@ public partial class Commits
                         .FirstOrDefault();
                     if (normalName != null)
                     {
-                        list.Add("o" + Path.GetFileName(normalName) + ":" + cleanPathFromDots(file));
+                        list.Add(Path.GetFileName(normalName) + ":" + cleanPathFromDots(file));
                     }
                     else
                     {

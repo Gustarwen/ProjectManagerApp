@@ -58,7 +58,7 @@
             
             
 
-            List<string> finish = CreateFinishCommit( indexOfCommits[0],indexOfCommits[^1]);
+            List<string> finish = CreateFinishCommit( indexOfCommits[^1]);
             
 
             string finishName = Program.ByteArrayToString(
@@ -216,17 +216,12 @@
             }
         }
 
-        public static List<string> CreateFinishCommit(string a, string b)
+        public static List<string> CreateFinishCommit(string b)
         {
-            string file = "";
-            while (true)
-            {
-                if (file[0] == 'o') break;
-                file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
-            }
-          List<string>lines = DiffFiles.CreateDiffFile("deltaFile",File.ReadAllLines(Path.Combine(".PMVS", "objects",file)).ToList(),DiffFiles.BackTraceFile(b));
+         
+          List<string>lines = File.ReadAllLines(Path.Combine(".PMVS","commits",b)).Skip(2).ToList();
 
-            var finish = new List<string> { a, "Finish node" };
+            var finish = new List<string> { b, "Finish node" };
             finish.AddRange(lines); 
             
             
