@@ -68,7 +68,8 @@ public partial class ProjectAddView : Window
            
             Directory.CreateDirectory(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
             Console.WriteLine(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
-            Directory.SetCurrentDirectory(projectData.Name);
+            Directory.SetCurrentDirectory(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
+            
             versionSystem.Program.ProjectRoot =  Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name);
             //there i initialize porject
             versionSystem.Program.InitializeProject(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));

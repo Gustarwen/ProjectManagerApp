@@ -6,9 +6,12 @@
         x:Class="ProjectManager.Views.Windows.ConflictResulter"
         Title="ConflictResulter">
     <Grid ColumnDefinitions="* * *" RowDefinitions="* 9* * 9*">
-        <TextBlock Grid.Row="1" Grid.Column="0" x:Name="First"></TextBlock>
+        <ScrollViewer Grid.Row="1">
+            <StackPanel x:Name="First"></StackPanel>
+            </ScrollViewer>
         <TextBlock Grid.Row="1" Grid.Column="1" x:Name="Original"></TextBlock>
         <TextBlock Grid.Row="1" Grid.Column="2" x:Name="Second"></TextBlock>
+       
         <Border Grid.Column="0" Background="Black"><TextBlock TextAlignment="Center" Foreground="White">first</TextBlock></Border>
         <Border Grid.Column="1" Background="Black"><TextBlock TextAlignment="Center" Foreground="White">original</TextBlock></Border>
         <Border Grid.Column="2" Background="Black"><TextBlock TextAlignment="Center" Foreground="White">Second</TextBlock></Border>

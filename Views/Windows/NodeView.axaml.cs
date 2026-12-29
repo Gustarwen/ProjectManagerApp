@@ -62,6 +62,7 @@ public partial class NodeView : UserControl
 
     public async System.Threading.Tasks.Task <List<string>> UiInfo(Nodes.ConflictInfo info)
     {
+        
         List<string> newFile = new();
         
       
@@ -72,9 +73,18 @@ public partial class NodeView : UserControl
             {
                 Console.WriteLine(file);
             }
-            ConflictResulter resulter = new(info);
-            Console.WriteLine("super duper");
-            await resulter.ShowDialog(this.FindAncestorOfType<Window>());
+
+            try
+            {
+                ConflictResulter resulter = new(info);
+                Console.WriteLine("super duper");
+                await resulter.ShowDialog(this.FindAncestorOfType<Window>());
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+           
         });
         
         
