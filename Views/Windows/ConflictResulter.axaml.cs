@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection.Metadata.Ecma335;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -15,6 +16,48 @@ namespace ProjectManager.Views.Windows;
 
 public partial class ConflictResulter : Window
 {
+    private void Render(List<string> allChanges, Nodes.ConflictInfo info)
+    {
+        Finally.Children.Clear();
+        foreach (var var in DiffFiles.RecoveryFile(info.Original,allChanges))
+        {
+            NormalLine normalLine = new NormalLine();
+            normalLine.change.Text = var;
+            Finally.Children.Add(normalLine);
+        }
+    }
+    private int InsertAndRender(int line, char action, List<string> allChanges,string content, Nodes.ConflictInfo info)
+    {
+        int finalLine = -1;
+        for (int i = 0; i < allChanges.Count; i++)
+        {
+            
+            if (allChanges[i].Split(":").Length < 2) continue;
+            int thisLine = int.Parse( allChanges[i].Split(":")[0]);
+      
+                if (line < thisLine)
+                {
+                    continue;
+                }
+                else
+                {
+                    allChanges.Insert(i,line+":"+action+":"+content);
+                    finalLine = i;
+                    break;
+                }
+            
+            
+           
+        }
+
+        if (finalLine == -1)
+        {
+            allChanges.Add(line+":"+action+":"+content);
+            finalLine = allChanges.Count - 1;
+        }
+        Render(allChanges, info);
+        return finalLine;
+    }
     public ConflictResulter(Nodes.ConflictInfo info)
     {
         InitializeComponent();
@@ -53,6 +96,9 @@ public partial class ConflictResulter : Window
         //
 
         int line = 0;
+            info.Changes.Clear();
+            info.Changes.Add("");
+            info.Changes.Add("");
         while (line < info.First.Count || line < info.Second.Count || line < info.Original.Count)
         {
             if (line < info.First.Count)
@@ -63,7 +109,22 @@ public partial class ConflictResulter : Window
 
                     AddLine thisLine = new AddLine();
                     thisLine.change.Text = info.First[line];
-                   
+
+                    int localLine = line;
+                   thisLine.Add.Click += (_, _) =>
+                   {
+                       if (thisLine.Added == true)
+                       {
+                            
+                           thisLine.changeLine = InsertAndRender(localLine,'+',info.Changes,info.First[localLine],info);
+                           Console.WriteLine(thisLine.changeLine);
+                       }
+                       else
+                       {
+                           info.Changes.RemoveAt(thisLine.changeLine);
+                           Render(info.Changes,info);
+                       }
+                   };
                     
                     First.Children.Add(thisLine);
                 }
@@ -82,6 +143,21 @@ public partial class ConflictResulter : Window
                     if (removed.Contains(line))
                     {
                         RemoveLine thisLine = new RemoveLine();
+                        int localLine = line;
+                        thisLine.Add.Click += (_, _) =>
+                        {
+                            if (thisLine.Removed == true)
+                            {
+                                
+                                thisLine.changeLine = InsertAndRender(localLine,'-',info.Changes,info.First[localLine],info);
+                           
+                            }
+                            else
+                            {
+                                info.Changes.RemoveAt(thisLine.changeLine);
+                                Render(info.Changes,info);
+                            }
+                        };
                         thisLine.change.Text = info.Original[line];
                         Original.Children.Add(thisLine);
                     }
