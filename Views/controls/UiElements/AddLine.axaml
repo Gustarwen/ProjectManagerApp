@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="50"
+             x:Class="ProjectManager.Views.controls.UiElements.AddLine">
+            <Border Margin="5" Background="#CCFFD0" CornerRadius="5" ClipToBounds="True">
+                <Grid ColumnDefinitions="5* *">
+                    <ScrollViewer Margin="10" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"><TextBlock x:Name="change" TextAlignment="Center" VerticalAlignment="Center">super je to fadddddddddddddddddddddddddddddjn ale vlastne to neni fajn</TextBlock>
+                    </ScrollViewer>
+                     <Button Grid.Column="1" x:Name="Add" Background="Transparent">
+                        <Image >
+                            <Image.Source>
+                                <SvgImage Source="../../../Assets/circle-plus.svg" CurrentColor="#006609"></SvgImage>
+                            </Image.Source>
+                        </Image>
+                    </Button>
+                   
+                    
+                </Grid>
+            </Border>
+</UserControl>
