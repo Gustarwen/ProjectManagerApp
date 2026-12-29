@@ -113,11 +113,12 @@ public class DiffFiles
                         if (line.Length < 2)
                         {
                             recoveryLine++;
-            
+                            continue;
+
                         }
                     } while (line.Length < 2 && recoveryLine < recoveryFile.Count);
 
-
+                    if (line.Length < 2) continue;
                     nextLine = int.Parse(line[0]);
                     if (actLine >= nextLine)
                     {

@@ -322,17 +322,50 @@
             int first = -1;
             int second = -1;
             int line = 0;
+            Console.WriteLine(filepath1);
+            Console.WriteLine(filepath2);
             while (firstline < FirstDiff.Count || secondline < SecondDiff.Count)
             {
+                first = -1;
+                second = -1;
                 if (firstline < FirstDiff.Count)
                 {
-                    first = int.Parse(FirstDiff[firstline].Split(":", 3)[0]);
-                    
+                    string[] thisLine = FirstDiff[firstline].Split(':');
+                    if (thisLine.Length >= 2)
+                    {
+                        first = int.Parse(thisLine[0]);
+                    }
+                    else
+                    {
+                        firstline++;
+                        continue;
+                    }
                 }
 
                 if (secondline < SecondDiff.Count)
                 {
-                    second = int.Parse(FirstDiff[firstline].Split(":", 3)[0]);
+                    string[] thisLine = SecondDiff[secondline].Split(':');
+                    if (thisLine.Length >= 2)
+                    {
+                        second = int.Parse(thisLine[0]);
+                        if (first == -1||second< first)
+                        {
+                            allChanges.Add(SecondDiff[secondline]);
+                            secondline++;
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        secondline++;
+                        
+                    }
+                }
+
+                if (second == -1||first<second)
+                {
+                    allChanges.Add(FirstDiff[firstline]);
+                    firstline++;
                 }
 
                 if (second == first)
@@ -342,20 +375,16 @@
                     firstline++;
                     secondline++;
                 }
-                else
-                {
-                    if (second < first)
-                    {
-                        allChanges.Add(SecondDiff[secondline]);
-                        secondline++;
-                    }
-                    else
-                    {
-                        allChanges.Add(FirstDiff[firstline]);
-                        firstline++;
-                    }
-                }
+                
+
+
             }
+            Console.WriteLine("allchanges");
+            foreach (var VARIABLE in allChanges)
+            {
+                Console.WriteLine(VARIABLE);
+            }
+            Console.WriteLine("konec allchanges");
 
             return new ConflictInfo(filepath1, filepath2, originalFile,
                 First, Second, Original,FirstDiff, SecondDiff, allChanges);

@@ -294,7 +294,7 @@ public partial class Commits
                         .FirstOrDefault();
                     if (normalName != null)
                     {
-                        list.Add("o" + normalName + ":" + cleanPathFromDots(file));
+                        list.Add("o" + Path.GetFileName(normalName) + ":" + cleanPathFromDots(file));
                     }
                     else
                     {
