@@ -218,8 +218,13 @@
 
         public static List<string> CreateFinishCommit(string a, string b)
         {
-            var lines = File.ReadAllLines(
-                Path.Combine(Program.ProjectRoot, ".PMVS", "commits", b)).Skip(2);
+            string file = "";
+            while (true)
+            {
+                if (file[0] == 'o') break;
+                file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
+            }
+          List<string>lines = DiffFiles.CreateDiffFile("deltaFile",File.ReadAllLines(Path.Combine(".PMVS", "objects",file)).ToList(),DiffFiles.BackTraceFile(b));
 
             var finish = new List<string> { a, "Finish node" };
             finish.AddRange(lines); 
