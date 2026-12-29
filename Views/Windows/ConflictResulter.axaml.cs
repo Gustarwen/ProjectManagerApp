@@ -24,21 +24,30 @@ public partial class ConflictResulter : Window
         HashSet<int> addedDiff1 = new HashSet<int>();
         HashSet<int> addedDiff2 = new HashSet<int>();
         HashSet<int> removed = new HashSet<int>();
-      
+        int deleted = 0;
         foreach (var lines in info.FirstDiff)
         {
             string[] thisLine = lines.Split(':');
             if (thisLine.Length < 2) continue;
-            if (thisLine[1][0] == '+') addedDiff1.Add(int.Parse(thisLine[0])+addedDiff1.Count);
-            else if (thisLine[1][0] == '-') removed.Add(int.Parse(thisLine[0]));
+            if (thisLine[1][0] == '+') addedDiff1.Add(int.Parse(thisLine[0])+addedDiff1.Count-deleted);
+            else if (thisLine[1][0] == '-')
+            {
+                deleted++;
+                removed.Add(int.Parse(thisLine[0]));
+            }
             
         }
+        deleted = 0;
         foreach (var lines in info.SecondDiff)
         {
             string[] thisLine = lines.Split(':');
             if (thisLine.Length < 2) continue;
-            if (thisLine[1][0] == '+') addedDiff2.Add(int.Parse(thisLine[0])+addedDiff2.Count);
-            else if (thisLine[1][0] == '-') removed.Add(int.Parse(thisLine[0]));
+            if (thisLine[1][0] == '+') addedDiff2.Add(int.Parse(thisLine[0])+addedDiff2.Count-deleted);
+            else if (thisLine[1][0] == '-')
+            {
+                deleted++;
+                removed.Add(int.Parse(thisLine[0]));
+            }
             
         }
 
@@ -59,7 +68,8 @@ public partial class ConflictResulter : Window
                 }
                 else
                 {
-                    TextBlock thisLine = new TextBlock(){Text = info.First[line]};
+                    NormalLine thisLine = new NormalLine();
+                    thisLine.change.Text = info.First[line];
                     First.Children.Add(thisLine);
                 }
           
@@ -67,29 +77,49 @@ public partial class ConflictResulter : Window
 
             if (line < info.Original.Count)
             {
-                Run thisLine = new Run(info.Original[line]);
+                
                     if (removed.Contains(line))
                     {
-                        thisLine.Background = Brushes.DarkRed ;
-                        thisLine.Foreground = Brushes.White;
+                        RemoveLine thisLine = new RemoveLine();
+                        thisLine.change.Text = info.Original[line];
+                        Original.Children.Add(thisLine);
                     }
-                    Original.Inlines.Add(thisLine);
-                    Original.Inlines.Add(new LineBreak());
+                    else
+                    {
+                        NormalLine thisLine = new NormalLine();
+                        thisLine.change.Text = info.Original[line];
+                        Original.Children.Add(thisLine);
+                    }
+                    
                 
             }
 
             if (line < info.Second.Count)
             {
-                Run thisLine = new Run(info.Second[line]);
                 if (addedDiff2.Contains(line))
                 {
-                    thisLine.Background = Brushes.DarkGreen;
-                    thisLine.Foreground = Brushes.White;
+
+                    AddLine thisLine = new AddLine();
+                    thisLine.change.Text = info.Second[line];
+                   
+                    
+                    Second.Children.Add(thisLine);
                 }
-                Second.Inlines.Add(thisLine);
-                Second.Inlines.Add(new LineBreak());
+                else
+                {
+                    NormalLine thisLine = new NormalLine();
+                    thisLine.change.Text = info.Second[line];
+                    Second.Children.Add(thisLine);
+                }
             }
             line++;
+        }
+
+        foreach (var lines in info.Original)
+        {
+            NormalLine thisLine = new NormalLine();
+            thisLine.change.Text = lines;
+            Finally.Children.Add(thisLine);
         }
         
 
