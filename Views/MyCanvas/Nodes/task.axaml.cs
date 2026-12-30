@@ -51,7 +51,7 @@ public partial class task : UserControl
         viewmodel.Finished = Data.Finished;
         NodeTransformation.Click += (a, v) =>
         {
-            versionSystem.Nodes.GoOnNodeWithoutRecovery(data.Name);
+            versionSystem.Nodes.CreateNode(new []{"",data.Name});
         };
         
         DataContext = viewmodel;
@@ -72,7 +72,7 @@ public partial class task : UserControl
                     Project project = DataBaseController.Projectrepositroy.Query().Execute()
                         .Where(p => p.Id == Data.ProjectId).FirstOrDefault();
                     Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",project.Name));
-                    versionSystem.Nodes.CreateNode(new []{"",data.Name});
+                    versionSystem.Nodes.GoOnNodeWithoutRecovery(data.Name);
                    
                 });
                 GarGunNode node =  GarGunNode.OpenDialog_Click(data,this.FindAncestorOfType<Window>());
