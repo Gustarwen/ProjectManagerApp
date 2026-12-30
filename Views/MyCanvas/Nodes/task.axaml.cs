@@ -51,7 +51,7 @@ public partial class task : UserControl
         viewmodel.Finished = Data.Finished;
         NodeTransformation.Click += (a, v) =>
         {
-            versionSystem.Nodes.CreateNode(new []{"",data.Name});
+            versionSystem.Nodes.GoOnNodeWithoutRecovery(data.Name);
         };
         
         DataContext = viewmodel;

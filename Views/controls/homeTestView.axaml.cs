@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -45,6 +46,12 @@ public partial class homeTestView : UserControl
 
             projecrRepresenter.Delete.Click +=(i,v)=>
             {
+                string thisPath = Directory.GetCurrentDirectory();
+                Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"ProjectManager",project.Name));
+                versionSystem.Program.Remove();
+                Directory.SetCurrentDirectory("..");
+                Directory.Delete(project.Name,true);
+                Directory.SetCurrentDirectory(thisPath);
                 DataBaseController.Projectrepositroy.Delete(project);
                 foreach (var task in DataBaseController.Taskrepository.Query().Where(p=>p.ProjectId==project.Id).Execute())
                 {

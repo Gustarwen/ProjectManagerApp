@@ -26,7 +26,6 @@
   
        <StackPanel VerticalAlignment="Center" Grid.RowSpan="5">
            <Button    Command="{Binding GoToHomeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"  VerticalContentAlignment="Center"     Content="Home"></Button>
-           <Button    Command="{Binding GoToGarGunCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"  VerticalContentAlignment="Center"     Content="GarGun"></Button>
            <Button    Command="{Binding GoToQaACommand}" HorizontalAlignment="Stretch"  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"    Content="QaA"></Button>
           
        </StackPanel>

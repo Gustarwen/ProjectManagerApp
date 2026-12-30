@@ -32,9 +32,9 @@
                 <Grid RowDefinitions="* 3*">
                     <TextBlock  Foreground="#404040" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="50" TextWrapping="NoWrap"> Files</TextBlock>
                     <ScrollViewer Grid.Row="1">
-                        <StackPanel  x:Name="Files" HorizontalAlignment="Stretch">
-                                    
-                        </StackPanel>
+                        <WrapPanel x:Name="Files">
+                            
+                        </WrapPanel>
                     </ScrollViewer>
                             
                 </Grid>
