@@ -138,7 +138,7 @@
 
                             if (action == '-')
                             {
-                               
+
                                 actLine++;
 
                             }
@@ -166,7 +166,7 @@
                 {
                     if (actLine < oldFile.Count)
                     {
-                        NewFile.Add(oldFile[actLine]);
+                       NewFile.Add(oldFile[actLine]);
                     }
 
                     actLine++;
@@ -187,7 +187,7 @@
 
             if (deltaFileName[0] == 'o')
             {
-                return File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", deltaFileName)).Skip(1).ToList();
+                return File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", deltaFileName)).ToList();
             }
 
             List<string> deltaFile =
