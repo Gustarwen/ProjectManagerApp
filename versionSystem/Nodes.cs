@@ -216,6 +216,55 @@
             }
         }
 
+        public static void GoOnNodeWithoutRecovery(string node)
+        {
+            
+            if (Directory.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                    Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(node))))))
+            {
+                string computeHash = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(node)));
+                List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                    computeHash, "index")).ToList();
+                File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"),
+                    computeHash);
+
+            }
+            else
+            {
+                try
+                {
+                    string computeHash = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(node)));
+                    Directory.CreateDirectory(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                       computeHash));
+                    File.WriteAllText(
+                        Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                           computeHash, "index"),
+                        "init");
+                    File.WriteAllText(
+                        Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                           computeHash, "PARNT"),
+                        File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE")));
+                    File.WriteAllText(
+                        Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                           computeHash, "files"),
+                       node);
+                    
+                    
+                    List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                        computeHash, "index")).ToList();
+                    File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"),
+                        computeHash);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine(e.Message);
+                }
+
+       
+            }
+            
+        
+        }
         public static List<string> CreateFinishCommit(string b)
         {
          
