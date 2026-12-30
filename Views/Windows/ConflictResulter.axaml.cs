@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 using Avalonia;
 using Avalonia.Controls;
@@ -16,14 +17,20 @@ namespace ProjectManager.Views.Windows;
 
 public partial class ConflictResulter : Window
 {
+    public List<string> File = new();
     private void Render(List<string> allChanges, Nodes.ConflictInfo info)
     {
         Finally.Children.Clear();
+        foreach (var lines in allChanges)
+        {
+            Console.WriteLine(lines);
+        }
         foreach (var var in DiffFiles.RecoveryFile(info.Original,allChanges))
         {
             NormalLine normalLine = new NormalLine();
             normalLine.change.Text = var;
             Finally.Children.Add(normalLine);
+         
         }
     }
     private int InsertAndRender(int line, char action, List<string> allChanges,string content, Nodes.ConflictInfo info)
@@ -122,7 +129,8 @@ public partial class ConflictResulter : Window
                        if (thisLine.Added == true)
                        {
                             
-                           thisLine.changeLine = InsertAndRender(localLine,'+',info.Changes,info.First[localLine],info);
+                          InsertAndRender(localLine,'+',info.Changes,info.First[localLine],info);
+                          Render(info.Changes,info);
                        }
                        else
                        {
@@ -154,11 +162,13 @@ public partial class ConflictResulter : Window
                         {
                             if (thisLine.Removed == true)
                             {
-                                thisLine.changeLine = InsertAndRender(localLine,'-',info.Changes,info.Original[localLine],info);
+                             InsertAndRender(localLine,'-',info.Changes,info.Original[localLine],info);
+                                Render(info.Changes,info);
+                             
                             }
                             else
                             {
-                                info.Changes.Remove(localLine+":-:"+info.First[localLine]);
+                                info.Changes.Remove(info.Changes.FirstOrDefault(s=>s.StartsWith(localLine+":-:")));
                                 Render(info.Changes,info);
                             }
                         };
@@ -203,7 +213,12 @@ public partial class ConflictResulter : Window
             Finally.Children.Add(thisLine);
             Console.WriteLine(lines);
         }
-        
+
+        Accept.Click += (_, _) =>
+        {
+            File = info.Changes;
+            this.Close();
+        };
 
     }
 }

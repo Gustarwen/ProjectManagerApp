@@ -5,7 +5,7 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="ProjectManager.Views.Windows.ConflictResulter"
         Title="ConflictResulter">
-    <Grid ColumnDefinitions="* * *" RowDefinitions="* 9* * 9*">
+    <Grid ColumnDefinitions="* * *" RowDefinitions="* 9* * 9* *">
         <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="First"></StackPanel>
             </ScrollViewer>
@@ -28,7 +28,7 @@
                 
             </StackPanel>
         </ScrollViewer>
-        
+        <Button Grid.Row="4" x:Name = "Accept">Accept</Button>
         
      
     </Grid>
