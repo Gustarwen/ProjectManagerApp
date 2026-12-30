@@ -29,13 +29,13 @@ public partial class ConflictResulter : Window
     private int InsertAndRender(int line, char action, List<string> allChanges,string content, Nodes.ConflictInfo info)
     {
         int finalLine = -1;
-        for (int i = 0; i < allChanges.Count; i++)
+        for (int i =0; i <allChanges.Count; i++)
         {
             
             if (allChanges[i].Split(":").Length < 2) continue;
             int thisLine = int.Parse( allChanges[i].Split(":")[0]);
       
-                if (line < thisLine)
+                if (line > thisLine)
                 {
                     continue;
                 }
@@ -70,6 +70,7 @@ public partial class ConflictResulter : Window
         int deleted = 0;
         foreach (var lines in info.FirstDiff)
         {
+            Console.WriteLine(lines);
             string[] thisLine = lines.Split(':');
             if (thisLine.Length < 2) continue;
             if (thisLine[1][0] == '+') addedDiff1.Add(int.Parse(thisLine[0])+addedDiff1.Count);
@@ -77,12 +78,15 @@ public partial class ConflictResulter : Window
             {
                 deleted++;
                 removed.Add(int.Parse(thisLine[0]));
+                
             }
+            
             
         }
         deleted = 0;
         foreach (var lines in info.SecondDiff)
         {
+            Console.WriteLine(lines);
             string[] thisLine = lines.Split(':');
             if (thisLine.Length < 2) continue;
             if (thisLine[1][0] == '+') addedDiff2.Add(int.Parse(thisLine[0])+addedDiff2.Count);
@@ -93,7 +97,9 @@ public partial class ConflictResulter : Window
             }
             
         }
-        //
+        //for debuging purposes
+
+        
 
         int line = 0;
             info.Changes.Clear();
@@ -117,13 +123,13 @@ public partial class ConflictResulter : Window
                        {
                             
                            thisLine.changeLine = InsertAndRender(localLine,'+',info.Changes,info.First[localLine],info);
-                           Console.WriteLine(thisLine.changeLine);
                        }
                        else
                        {
-                           info.Changes.RemoveAt(thisLine.changeLine);
+                         info.Changes.Remove(localLine+":+:"+info.First[localLine]);
                            Render(info.Changes,info);
                        }
+                       
                    };
                     
                     First.Children.Add(thisLine);
@@ -148,13 +154,11 @@ public partial class ConflictResulter : Window
                         {
                             if (thisLine.Removed == true)
                             {
-                                
-                                thisLine.changeLine = InsertAndRender(localLine,'-',info.Changes,info.First[localLine],info);
-                           
+                                thisLine.changeLine = InsertAndRender(localLine,'-',info.Changes,info.Original[localLine],info);
                             }
                             else
                             {
-                                info.Changes.RemoveAt(thisLine.changeLine);
+                                info.Changes.Remove(localLine+":-:"+info.First[localLine]);
                                 Render(info.Changes,info);
                             }
                         };
@@ -197,6 +201,7 @@ public partial class ConflictResulter : Window
             NormalLine thisLine = new NormalLine();
             thisLine.change.Text = lines;
             Finally.Children.Add(thisLine);
+            Console.WriteLine(lines);
         }
         
 
