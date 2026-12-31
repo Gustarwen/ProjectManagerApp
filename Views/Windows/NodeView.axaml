@@ -9,49 +9,64 @@
 >
 <!--hello-->
 <!--hello-->
-    <Border Margin="10" Background="Transparent" CornerRadius="20" MinWidth="100" MinHeight="390" x:Name="WindowHeader" >
+    <Border Margin="10" Background="Transparent" CornerRadius="20" MinWidth="100" MinHeight="50" x:Name="WindowHeader" >
         <!--loading-->
  
         <Grid ColumnDefinitions="Auto Auto Auto Auto * Auto " HorizontalAlignment="Stretch"  ColumnSpacing="30">
-            <Button x:Name="File" Background="Transparent" Grid.Column="1" Width="40" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"   BorderBrush="#0066FF">
-                <Image>
-                    <Image.Source>
-                         <!--add files-->
-                        <SvgImage Source="../../Assets/file-plus-corner.svg"></SvgImage>
-                    </Image.Source>
-                </Image>
+            <Button x:Name="File" Background="#0066FF" Grid.Column="1"  Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  >
+                <Grid ColumnDefinitions="* Auto">
+                    <TextBlock Foreground="White" Grid.Column="1" FontSize="15">Add file</TextBlock>
+                    <Image>
+                        <Image.Source>
+                            <SvgImage CurrentColor="White" Source="../../../Assets/file-plus-corner.svg"></SvgImage>
+                        </Image.Source>
+                    </Image>
+                </Grid>
             </Button>
             <!--create commit-->
-            <Button x:Name="Create" Background="Transparent" Grid.Column="0" Width="40" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" BorderBrush="#0066FF">
-                <Image>
-                    <Image.Source>
-                        <SvgImage Source="../../Assets/square-plus.svg"></SvgImage>
-                    </Image.Source>
-                </Image>
+            <Button x:Name="Create"  Grid.Column="0" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Background="#0066FF">
+                <Grid ColumnDefinitions="* Auto">
+                    <TextBlock Foreground="White" Grid.Column="1" FontSize="15">Commit</TextBlock>
+                    <Image>
+                        <Image.Source>
+                            <SvgImage CurrentColor="White" Source="../../../Assets/square-plus.svg"></SvgImage>
+                        </Image.Source>
+                    </Image>
+                </Grid>
             </Button>
             <!--close node-->
-            <Button x:Name="Close" Background="Transparent" Grid.Column="2" Width="40" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  BorderBrush="#0066FF" >
-                <Image>
-                    <Image.Source>
-                        <SvgImage Source="../../Assets/circle-stop.svg"></SvgImage>
-                    </Image.Source>
-                </Image>
+            <Button x:Name="Close"  Grid.Column="2" Height="40" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"  Background="#0066FF" >
+                <Grid ColumnDefinitions="* Auto">
+                    <TextBlock Foreground="White" Grid.Column="1" FontSize="15">Close node</TextBlock>
+                    <Image>
+                        <Image.Source>
+                            <SvgImage CurrentColor="White" Source="../../../Assets/square-x.svg"></SvgImage>
+                        </Image.Source>
+                    </Image>
+                </Grid>
             </Button>
             
             <!--rollback button-->
-            <Button x:Name="RollBack" Width="40" Height="40" Grid.Column="3">
-                <Image>
-                    <Image.Source>
-                        <SvgImage Source="../../../Assets/undo.svg"></SvgImage>
-                    </Image.Source>
-                </Image>
+            <Button x:Name="RollBack" Background="Black"  Height="40" Grid.Column="3">
+                <Grid ColumnDefinitions="* Auto">
+                    <TextBlock Foreground="White" Grid.Column="1" FontSize="15">Roll back</TextBlock>
+                    <Image>
+                        <Image.Source>
+                            <SvgImage CurrentColor="Red" Source="../../../Assets/undo.svg"></SvgImage>
+                        </Image.Source>
+                    </Image>
+                </Grid>
+              
             </Button>
-            <Button Grid.Column="5" Height="40" Width="40" x:Name="CloseWindow">
+            <Button Grid.Column="5" Height="40"  x:Name="CloseWindow">
+                <Grid ColumnDefinitions="* Auto">
+                    <TextBlock Foreground="Black" Grid.Column="1" FontSize="15">Close node</TextBlock>
                 <Image>
                     <Image.Source>
-                        <SvgImage Source="../../../Assets/square-x.svg"></SvgImage>
+                        <SvgImage CurrentColor="Black" Source="../../../Assets/square-x.svg"></SvgImage>
                     </Image.Source>
                 </Image>
+                    </Grid>
             </Button>
         </Grid>
             

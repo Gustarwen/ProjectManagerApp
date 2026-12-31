@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Svg.Skia;
+using Svg.Model;
 
 namespace ProjectManager.Views.controls.UiElements;
 
@@ -12,16 +13,15 @@ public partial class files : UserControl
     public files(string pathToImage)
     {
         InitializeComponent();
-        var source = new SvgSource(new Uri(pathToImage));
+        var parameters = new SvgParameters(null, "* { stroke: #2563eb; }");
 
-        ImageOfFile.Source = new SvgImage()
+        var image = new SvgImage
         {
-        
-            
-            Source =  SvgSource.Load(pathToImage)   
-            
-                
+            Source = SvgSource.Load(pathToImage, null, parameters)
         };
+
+        ImageOfFile.Source = image;
+        
 
 
     }

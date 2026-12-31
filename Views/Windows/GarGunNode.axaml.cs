@@ -65,10 +65,12 @@ public partial class GarGunNode : Window
             foreach (var file in File.ReadAllLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "nodes", File.ReadAllText(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "WHERE")), "files")))
             {
                 files files = new(getIcon(file));
-                if(i==0)files.FileBorder.Background = Brushes.Red;
+                if (i == 0) files.FileBorder.Background = Brush.Parse("#e0f2fe");
                 i++;
                 files.FileName.Text = file;
                 files.FileName.FontSize = 10;
+                files.FileName.Foreground = Brush.Parse("#1c1917");
+                
                 Files.Children.Add(files);
             }
 
@@ -78,13 +80,16 @@ public partial class GarGunNode : Window
             foreach (var commit in versionSystem.Commits.AllCommitsHistory())
             {
                 commits files = new();
-                if(i==0)files.CommitBorder.Background = Brushes.Red;
+                if (i == 0) files.CommitBorder.Background = Brush.Parse("#e0f2fe");
                 i++;
+                
                 files.FileName.Text = commit;
                 files.FileName.FontSize = 15;
+                files.FileName.Foreground = Brush.Parse("#1c1917");
                 string commitMessage = File.ReadLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "commits", commit)).ElementAt(1);
                 files.CommitMessage.Text = commitMessage;
                 files.CommitMessage.FontSize = 10;
+                files.CommitMessage.Foreground = Brush.Parse("#78716c");
                 Commits.Children.Add(files);
                 
             }

@@ -13,13 +13,13 @@
      
                             
     <Border HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ClipToBounds="True">
-        <Grid RowDefinitions="* 3* "  x:Name="Grid" >
+        <Grid RowDefinitions="Auto 3*"  x:Name="Grid" >
           <views:Loading Grid.RowSpan="2" ZIndex="100" x:Name="loadingLoader" IsVisible="False"/>
-            <Border Grid.Row="0" Background="#f5f5f4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"></Border>
-            <Grid Grid.Row="1" ColumnDefinitions="* *" RowDefinitions="3* *">
-            <Border Grid.Column="0" Margin="5" CornerRadius="20"  Padding="10">
+            <Border Grid.Row="0" Background="#ffffff" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"></Border>
+            <Grid Grid.Row="1" ColumnDefinitions="2* 3*" RowDefinitions="3* *">
+            <Border Grid.Column="0" Margin="5" CornerRadius="20"  Padding="10" Background="#ffffff">
                 <Grid RowDefinitions="* 3*">
-                    <TextBlock > Commits</TextBlock>
+                    <TextBlock  Foreground="#1c1917"> Commits</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <StackPanel  x:Name="Commits" HorizontalAlignment="Stretch" >
                                     
@@ -28,9 +28,9 @@
                             
                 </Grid>
             </Border>
-            <Border Grid.Column="1" >
-                <Grid RowDefinitions="* 3*">
-                    <TextBlock  FontSize="25"> Files</TextBlock>
+            <Border Grid.Column="1"  Background="#ffffff">
+                <Grid RowDefinitions="Auto 3*">
+                    <TextBlock  Foreground="#1c1917"> Files</TextBlock>
                     <ScrollViewer Grid.Row="1">
                         <WrapPanel x:Name="Files">
                             

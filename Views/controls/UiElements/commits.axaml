@@ -4,19 +4,19 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="ProjectManager.Views.controls.UiElements.commits">
-    <Border CornerRadius="10" ClipToBounds="True" Background="Transparent" MinHeight="50" MinWidth="25" BorderBrush="#1d4ed8" BorderThickness="2" Margin="10" x:Name="CommitBorder">
+    <Border CornerRadius="10" ClipToBounds="True" Background="Transparent" MinHeight="50" MinWidth="25"  BorderThickness="2" Margin="10" x:Name="CommitBorder">
         <Grid ColumnDefinitions="Auto * " RowDefinitions="* *" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" >
             <TextBlock Grid.Column="1" Text="FileNames" Foreground="#001433" x:Name="FileName" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
                     
             </TextBlock>
             
 
-            <Image Grid.RowSpan="2" RenderTransform="rotate(90deg)" VerticalAlignment="Stretch" Height="20">
+            <Image Grid.RowSpan="2"   RenderTransform="rotate(90deg)" VerticalAlignment="Stretch">
                 <Image.Source>
-                    <SvgImage Source="avares://ProjectManager/Assets/git-commit-horizontal.svg"></SvgImage>
+                    <SvgImage CurrentColor="#2563eb"   Source="avares://ProjectManager/Assets/git-commit-horizontal.svg"></SvgImage>
                 </Image.Source>
             </Image>
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="FileNames" Foreground="#001433" x:Name="CommitMessage" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
+            <TextBlock Grid.Row="1"  Grid.Column="1" Text="FileNames" Foreground="#001433" x:Name="CommitMessage" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center">
                     filename
             </TextBlock>
                 
