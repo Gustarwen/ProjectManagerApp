@@ -72,7 +72,9 @@ public partial class ProjectAddView : Window
             
             versionSystem.Program.ProjectRoot =  Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name);
             //there i initialize porject
-            versionSystem.Program.InitializeProject(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
+            
+            if(project.ProjectPath == null) versionSystem.Program.InitializeProject(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
+            else versionSystem.Program.InitializeProject(project.ProjectPath);
             versionSystem.Nodes.CreateNode(new []{"",projectData.Name});
             Directory.SetCurrentDirectory(actuallpath);
  
@@ -84,18 +86,18 @@ public partial class ProjectAddView : Window
 
             this.Close();
         };
-        Picker.Click += (a, v) =>
+        Picker.Click += async (a, v) =>
         {
-            var files =  this.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
+            var files =  await this.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions()
             {
                 Title = "Pick folder to manage",
                 AllowMultiple = true
        
             });
-            if (files.Result.FirstOrDefault() != null)
+            if (files.FirstOrDefault() != null)
             {
-                PathToManage.Text = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
-                PathToProject = files.Result.FirstOrDefault().Path.AbsolutePath.ToString();
+                PathToManage.Text = files.FirstOrDefault().Path.AbsolutePath.ToString();
+                PathToProject = files.FirstOrDefault().Path.AbsolutePath.ToString();
 
             }
              };

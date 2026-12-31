@@ -51,7 +51,13 @@ public partial class task : UserControl
         viewmodel.Finished = Data.Finished;
         NodeTransformation.Click += (a, v) =>
         {
-            versionSystem.Nodes.CreateNode(new []{"",data.Name});
+            string dir = Directory.GetCurrentDirectory();
+            Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",DataBaseController.Projectrepositroy.Query().Where(p=>p.Id==data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault()));
+            versionSystem.Program.ProjectRoot = Directory.GetCurrentDirectory();
+            versionSystem.Nodes.CreateNode(new[] { "", data.Name });
+                Console.WriteLine("Super");
+                Directory.SetCurrentDirectory(dir);
+                
         };
         
         DataContext = viewmodel;
