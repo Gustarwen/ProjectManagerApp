@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ProjectManager.Views.Warning"
+        Title="Warning">
+   <Border>
+       <Grid RowDefinitions="3* * *">
+           <Image>
+               <Image.Source>
+                   <SvgImage Source="../../../Assets/audio-lines.svg"/>
+               </Image.Source>
+           </Image>
+           <TextBlock Grid.Row="1" FontSize="50" TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center">Warning!</TextBlock>
+           <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="20">
+           <Button Grid.Row="2" x:Name="Oks" Height="50" Width="200" FontSize="25" HorizontalContentAlignment="Center">OK</Button>
+           <Button Grid.Row="2" x:Name="Cancel" Height="50" Width="200" FontSize="25" HorizontalContentAlignment="Center">Cancel</Button>
+           </StackPanel>
+       </Grid>
+   </Border>
+</Window>

@@ -11,12 +11,22 @@ using Avalonia.VisualTree;
 using ProjectManager.DataTemplates;
 using ProjectManager.ViewModels;
 using ProjectManager.Views.Windows;
+using Task = System.Threading.Tasks.Task;
 
 namespace ProjectManager.Views;
 
 public partial class task : UserControl
 {
-    
+    private async Task ShowWarningAsync(Action work)
+    {
+        Warning warning = new();
+        var window = this.FindAncestorOfType<CanvasNodesView>();
+        window.Loader.IsVisible = true;
+        bool CanIDoAction = await warning.ShowWarningDialog(this.FindAncestorOfType<Window>());
+        if(CanIDoAction) await Task.Run(work);
+        window.Loader.IsVisible = false;
+        return;
+    }
     public static readonly List<task> tasks = new ();
     public ProjectData data;
 
@@ -49,12 +59,16 @@ public partial class task : UserControl
         Accept.CommandParameter = Data;
       
         viewmodel.Finished = Data.Finished;
-        NodeTransformation.Click += (a, v) =>
+        NodeTransformation.Click += async (a, v) =>
         {
             string dir = Directory.GetCurrentDirectory();
-            Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",DataBaseController.Projectrepositroy.Query().Where(p=>p.Id==data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault()));
-            versionSystem.Program.ProjectRoot = Directory.GetCurrentDirectory();
-            versionSystem.Nodes.CreateNode(new[] { "", data.Name });
+            await ShowWarningAsync(() =>
+            { 
+                Directory.SetCurrentDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ProjectManager",DataBaseController.Projectrepositroy.Query().Where(p=>p.Id==data.ProjectId).Execute().Select(p=>p.Name).FirstOrDefault()));
+                versionSystem.Program.ProjectRoot = Directory.GetCurrentDirectory();
+                versionSystem.Nodes.CreateNode(new[] { "", data.Name });
+            });
+
                 Console.WriteLine("Super");
                 Directory.SetCurrentDirectory(dir);
                 

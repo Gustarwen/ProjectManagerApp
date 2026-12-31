@@ -94,7 +94,7 @@
       </ItemGroup>
 
       <ItemGroup>
-        <ProjectReference Include="..\..\versionSystem\versionSystem\versionSystem.csproj" />
+        <ProjectReference Include="..\ProjectManagerComplete\versionSystem\versionSystem\versionSystem\versionSystem.csproj" />
       </ItemGroup>
 
       <ItemGroup>

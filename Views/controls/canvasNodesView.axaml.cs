@@ -11,7 +11,9 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using ProjectManager.DataTemplates;
 using ProjectManager.ViewModels;
+using ProjectManager.Views.Windows;
 using versionSystem;
+using Task = System.Threading.Tasks.Task;
 
 namespace ProjectManager.Views;
 
@@ -44,6 +46,8 @@ public partial class CanvasNodesView : UserControl
     public List<MainProjectData> Roots = new();
     public List<MainProjectData> Joined;
 
+
+    
     private int _addPositionToNodes(ProjectData firstData, double vrstva)
     {
         firstData.Y = vrstva;

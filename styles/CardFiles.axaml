@@ -7,9 +7,9 @@
     </Design.PreviewWith>
 
     <Style Selector="Border">
-        <Setter Property="BorderBrush" Value="#3385FF">
+        <Setter Property="BorderBrush" Value="#2563eb">
         </Setter>
-        <Setter Property="BorderThickness" Value="1"></Setter>
-        <Setter Property="Background" Value="#99C2FF"></Setter>
+        <Setter Property="BorderThickness" Value="0.5"></Setter>
+        <Setter Property="Background" Value="#e0f2fe"></Setter>
     </Style>
 </Styles>

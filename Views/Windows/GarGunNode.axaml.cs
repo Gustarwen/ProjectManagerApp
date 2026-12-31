@@ -68,6 +68,7 @@ public partial class GarGunNode : Window
                 if(i==0)files.FileBorder.Background = Brushes.Red;
                 i++;
                 files.FileName.Text = file;
+                files.FileName.FontSize = 10;
                 Files.Children.Add(files);
             }
 
@@ -80,8 +81,10 @@ public partial class GarGunNode : Window
                 if(i==0)files.CommitBorder.Background = Brushes.Red;
                 i++;
                 files.FileName.Text = commit;
+                files.FileName.FontSize = 15;
                 string commitMessage = File.ReadLines(Path.Combine(versionSystem.Program.ProjectRoot, ".PMVS", "commits", commit)).ElementAt(1);
                 files.CommitMessage.Text = commitMessage;
+                files.CommitMessage.FontSize = 10;
                 Commits.Children.Add(files);
                 
             }

@@ -69,7 +69,7 @@ public partial class ConflictResulter : Window
     {
         InitializeComponent();
      
-        //in this while cycle is mistake. When there is change for line, that is - original will be red
+        //in this while cycle is mistake. When there is cghange for line, that is - original will be red
         //when there is change represented by + it will be green if file, that represents it
         HashSet<int> addedDiff1 = new HashSet<int>();
         HashSet<int> addedDiff2 = new HashSet<int>();

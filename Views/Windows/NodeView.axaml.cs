@@ -15,6 +15,8 @@ using Spectre.Console;
 using Svg;
 using versionSystem;
 using System.Threading.Tasks;
+using Avalonia.Controls.Documents;
+using Task = System.Threading.Tasks.Task;
 
 namespace ProjectManager.Views;
 
@@ -60,9 +62,10 @@ public partial class NodeView : UserControl
         });
     }
 
+
+
     public async System.Threading.Tasks.Task <List<string>> UiInfo(Nodes.ConflictInfo info)
     {
-        
         List<string> newFile = new();
         
       
