@@ -75,7 +75,7 @@ public partial class ProjectAddView : Window
             
             if(project.ProjectPath == null) versionSystem.Program.InitializeProject(Path.Combine(versionSystem.Program.ProjectRoot,projectData.Name));
             else versionSystem.Program.InitializeProject(project.ProjectPath);
-            versionSystem.Nodes.CreateNode(new []{"",projectData.Name});
+            versionSystem.Nodes.GoOnNodeWithoutRecovery(projectData.Name);
             Directory.SetCurrentDirectory(actuallpath);
  
             Console.WriteLine("projekt byl pridan");

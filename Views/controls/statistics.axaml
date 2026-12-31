@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:local="clr-namespace:ProjectManager.Views"
+             x:Class="ProjectManager.Views.statistics">
+
+        <Grid ColumnDefinitions="* *" Background="white">
+                <Border Grid.Column="0" >
+                    <Viewbox>
+                        <local:piegraphView x:Name="PieGraph" Height="1000" Width="1000" />
+                    </Viewbox>
+                    
+               
+                </Border>
+                
+                <StackPanel Grid.Column="1" Spacing="12" Margin="16" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Rectangle Width="16" Height="16" Fill="#2563eb"/>
+                        <TextBlock x:Name="TaskText" Text="In Progress: 0" Foreground="#1c1917"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Rectangle Width="16" Height="16" Fill="#7c3aed"/>
+                        <TextBlock x:Name="MilestoneText" Text="Milestones: 0" Foreground="#1c1917"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Rectangle Width="16" Height="16" Fill="#b91c1c"/>
+                        <TextBlock x:Name="IssueText" Text="Issues: 0" Foreground="#1c1917"/>
+                        
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+</UserControl>

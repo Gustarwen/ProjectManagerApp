@@ -9,7 +9,7 @@
        <Grid RowDefinitions="3* * *">
            <Image>
                <Image.Source>
-                   <SvgImage Source="../../../Assets/audio-lines.svg"/>
+                   <SvgImage Source="../../../Assets/triangle-exclamation-point.svg"/>
                </Image.Source>
            </Image>
            <TextBlock Grid.Row="1" FontSize="50" TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center">Warning!</TextBlock>

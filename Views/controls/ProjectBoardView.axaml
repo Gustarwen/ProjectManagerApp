@@ -6,28 +6,38 @@
              
              x:Class="ProjectManager.Views.ProjectBoardView"
              xmlns:vm="clr-namespace:ProjectManager.ViewModels"
-             x:DataType="vm:ProjectBoardViewModel"
-             
-             >
+             xmlns:local="clr-namespace:ProjectManager.Views"
+             x:DataType="vm:ProjectBoardViewModel">
 
-        <Grid ColumnDefinitions="* *" RowDefinitions="2* 3*" Background="#E5F0FF" MinWidth="200" MinHeight="300">
-            <Border ClipToBounds="True" >
-                  <Viewbox >
-                    <ContentControl x:Name = "MyAccept"  Content="{Binding Piegraph}" Margin="10" Height="500" Width="500"></ContentControl>
-                  </Viewbox>
-            </Border>
-            <Border Grid.Column="1" Background="#99C2FF" ClipToBounds="True">
-            <Viewbox>
-                    <ContentControl  x:Name="AcceptInTime"  Content="{Binding Blockgraph}" Margin="10" Height="300" Width="300"></ContentControl>
-            </Viewbox>
-            </Border>
-           
-            
-            <ContentControl Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"  Content="{Binding Selected }"></ContentControl>
-        </Grid>
-
+            <Grid>
+                <ContentControl ZIndex="8"  Content="{Binding Selected }"></ContentControl>
+                <Button ZIndex="11" x:Name="slide"  HorizontalAlignment="Right">unslide</Button>
+                <Border x:Name="statistics" Classes="soap"  ZIndex="10" Width="600"  Height="300" Background="White" BoxShadow="0 0 100 -7 #000"   CornerRadius="20" >
+                    
+                    <local:statistics x:Name="Statistics"  Width="550" HorizontalAlignment="Stretch" />
+                    
+                </Border>
+                
+            </Grid>
+    
    
-   
+   <UserControl.Styles>
+       <Style Selector="Border.soap">
+           <Setter Property="RenderTransform" Value="translateX(900px)"/>
+           <Setter Property="Transitions">
+               <Transitions>
+                   <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5">
+                       <TransformOperationsTransition.Easing>
+                           <CubicEaseIn></CubicEaseIn>
+                       </TransformOperationsTransition.Easing>
+                   </TransformOperationsTransition>
+               </Transitions>
+           </Setter>
+       </Style>
+       <Style Selector="Border.soap.open">
+           <Setter Property="RenderTransform" Value="translateX(0px)"></Setter>
+       </Style>
+   </UserControl.Styles>
         
 
 </UserControl>
