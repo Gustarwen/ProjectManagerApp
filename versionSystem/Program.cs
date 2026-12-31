@@ -128,12 +128,13 @@ public class Program
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "index"), "");
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "commits", "init"), "");
             File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "WHERE"), "init");
-            if(path==null){ File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "Path"), Directory.GetCurrentDirectory());}
+            if(path==null){ File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "Path"), ProjectRoot);}
             else
             {
                 File.WriteAllText(Path.Combine(ProjectRoot, ".PMVS", "Path"), path);
             }
             Console.WriteLine(Path.GetFullPath(ProjectRoot));
+
 
 
         }

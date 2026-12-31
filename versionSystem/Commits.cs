@@ -126,16 +126,17 @@ public partial class Commits
 
         try
         {
-            
-        
-        if (!File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)))
-        {
-            Console.WriteLine(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)+" "+Directory.GetCurrentDirectory());
-            Console.WriteLine("This commit is not exists");
-            return;
-        }
-        string path = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "Path"));
-        Console.WriteLine(path);
+            string path = Path.GetFullPath(Program.ProjectRoot);
+            string commitFile = Path.Combine(path, ".PMVS", "commits", commitName);
+
+            if (!File.Exists(commitFile))
+            {
+                Console.WriteLine($"Commit neexistuje: {commitFile}");
+                return;
+            }
+
+
+            List<string> indexOfObjects = File.ReadAllLines(commitFile).Skip(2).ToList();
         //delete all from directory
         foreach (var directory in Directory.GetDirectories(Path.Combine(path)))
         {
@@ -149,8 +150,7 @@ public partial class Commits
         }
 
         //whole recovery
-
-        List<string> indexOfObjects = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)).Skip(2).ToList();
+        
      
 
         foreach (string file in indexOfObjects)
@@ -158,10 +158,8 @@ public partial class Commits
             string[] DecodeFile = file.Split(':');
             if (DecodeFile.Length < 2)
             {
-
                 continue;
             }
-
             if (!Directory.Exists(Path.GetDirectoryName(Path.Combine(path, DecodeFile[1]))))
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(path, DecodeFile[1])));
             if (DecodeFile[0][0] == 'o')
@@ -174,15 +172,15 @@ public partial class Commits
 
 
             }
-
-
+            
         }
         }
         catch(Exception e)
         {
+            Console.WriteLine(e);
             Console.WriteLine("Program dont have permission to this folder");
             Console.WriteLine(Directory.GetCurrentDirectory());
-            Console.WriteLine(e);
+           
         }
     }
 
