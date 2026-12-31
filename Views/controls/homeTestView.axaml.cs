@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -16,8 +17,15 @@ public partial class homeTestView : UserControl
       public void InitializeTasks()
     {
         TasksView.TaskPanel.Children.Clear();
-        foreach (var task in DataBaseController.Taskrepository.Query().Execute())
+        var filtered = DataBaseController.Taskrepository.Query().Execute()
+            .Where(t => TasksView.all
+                        || (TasksView.milestones && t.Type == 'M')
+                        || (TasksView.issues && t.Type == 'I')
+                        || (TasksView.inprogress && t.Type == 'N'))
+            .Take(4);
+        foreach (var task in filtered)
         {
+            
             if (TasksView.TaskPanel.Children.Count <= 4)
             {
                 TaskCardView taskRepresenter = new();
@@ -35,12 +43,13 @@ public partial class homeTestView : UserControl
     {
         ProjectPanels.Children.Clear();
         HomeViewModel viewmodel = new HomeViewModel();
-   
         foreach (var project in DataBaseController.Projectrepositroy.Query().Execute())
         {
             ProjectCardView projecrRepresenter = new ProjectCardView(project.Id,project.Name,project.ProjectBitmap);
 
             Viewbox box = new Viewbox();
+            box.MaxHeight = 200;
+            box.MaxWidth = 200;
             box.Child = projecrRepresenter;
             ProjectPanels.Children.Add(box);
 
@@ -68,6 +77,22 @@ public partial class homeTestView : UserControl
         InitializeComponent();
         InitializeProjects();
         InitializeTasks();
+        TasksView.All.Click += (i, v) =>
+        {
+            InitializeTasks();
+        };
+        TasksView.Issues.Click += (i, v) =>
+        {
+            InitializeTasks();
+        };
+        TasksView.Milestones.Click += (i, v) =>
+        {
+            InitializeTasks();
+        };
+        TasksView.InProgress.Click += (i, v) =>
+        {
+            InitializeTasks();
+        };
         switch (DateTime.Now.Hour)
         {
            case <5: welcome.Text = "Good Night"; break;
@@ -75,23 +100,7 @@ public partial class homeTestView : UserControl
             case <18: welcome.Text = "Good Afternoon"; break;
             default: welcome.Text = "Good Evening"; break;
         }
-        this.SizeChanged += (s, e) =>
-        {
-            if (Bounds.Width < 860)
-            {
-                Statistics.IsVisible = false;
-                Grid.SetColumnSpan(TaskBorder,2);
-            }
-            else
-            {
-                Statistics.IsVisible = true;
-                Grid.SetColumnSpan(TaskBorder,1);
-            }
-        };
-        PieisStillPie.SizeChanged += (e, v) =>
-        {
-            Console.WriteLine($"{Bounds.Height} h X {Bounds.Width} w");
-        };
+       
         projectAdd.Click += (a, v) =>
         {
         

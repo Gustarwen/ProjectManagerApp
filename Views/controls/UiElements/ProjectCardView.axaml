@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="ProjectManager.Views.ProjectCardView">
-    <Button x:Name="GoToProject" Background="Transparent" Padding="3">
+    <Button x:Name="GoToProject" Background="Transparent" Padding="3" >
    <Viewbox>
 
        <Border CornerRadius="20" DragDrop.AllowDrop="True" DragDrop.Drop = "OnDrop" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"  Background="#F8F9FA" Width="220" Height="180"  ClipToBounds="True" Padding="0" BorderThickness="0" x:Name="ProjectBorder">

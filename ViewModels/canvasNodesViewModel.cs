@@ -76,6 +76,7 @@ public partial class CanvasNodesViewModel:ViewModelBase
         newData.Name = selectedTask.Name;
         newData.Finished = selectedTask.Finished;
         newData.ProjectId = Project.Id;
+        newData.Type = selectedTask.Type;
         
     
         newData.ParentId = selectedTask.Id;

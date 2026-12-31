@@ -12,32 +12,32 @@
     </Design.PreviewWith>
     <!--window-->
     <Style Selector="Window">
-        <Setter Property="Background" Value="{DynamicResource BackgroundLinearGradient}"></Setter>
+        <Setter Property="Background" Value="#ffffff"></Setter>
         <Setter Property="Opacity" Value="1"></Setter>
     </Style>
     <!--normal button-->
     <Style Selector="Button">
-        <Setter Property="Background" Value="{DynamicResource redone}"></Setter>
-        <Setter Property="Foreground" Value="white"></Setter>
+        <Setter Property="Background" Value="#e7e5e4"></Setter>
+        <Setter Property="Foreground" Value="Black"></Setter>
     </Style>
     <!--accept default button-->
     <Style Selector="Button.accept">
-        <Setter Property="Background" Value="{DynamicResource greenone}"></Setter>
-        <Setter Property="Foreground" Value="white"></Setter>
+        <Setter Property="Background" Value="#e7e5e4"></Setter>
+        <Setter Property="Foreground" Value="Black"></Setter>
     </Style>
  
 <!--hover-->
         <!--normalni hover pro button-->
   <Style Selector="Button:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource redone}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource redfour}"></Setter>
+      <Setter Property="Background" Value="#2563eb"></Setter>
+      <Setter Property="Foreground" Value="White"></Setter>
       <Setter Property="BorderThickness" Value="1"></Setter>
       
   </Style>
         <!--hover pro accept button-->
         <Style Selector="Button.accept:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource greenone}"></Setter>
-            <Setter Property="BorderBrush" Value="{DynamicResource greenfour}"></Setter>
+            <Setter Property="Background" Value="#2563eb"></Setter>
+            <Setter Property="BorderBrush" Value="White"></Setter>
             <Setter Property="BorderThickness" Value="1"></Setter>
         </Style>
     

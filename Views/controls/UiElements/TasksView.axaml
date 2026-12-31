@@ -11,10 +11,10 @@
         <!-- header: filters left, add button right -->
         <Grid ColumnDefinitions="* Auto">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <ToggleButton Classes="filter" IsChecked="True" Content="All"/>
-                <ToggleButton Classes="filter" Content="Issues"/>
-                <ToggleButton Classes="filter" Content="Milestones"/>
-                <ToggleButton Classes="filter" Content="In progress"/>
+                <ToggleButton Classes="filter" x:Name="All" IsChecked="True" Content="All"/>
+                <ToggleButton Classes="filter" x:Name="Issues" Content="Issues"/>
+                <ToggleButton Classes="filter" x:Name="Milestones" Content="Milestones"/>
+                <ToggleButton Classes="filter" x:Name="InProgress" Content="In progress"/>
             </StackPanel>
 
             <Button Grid.Column="1" Classes="Add" Content="+"
