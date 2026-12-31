@@ -15,18 +15,18 @@
             <StyleInclude Source="../../styles/style.axaml"></StyleInclude>
         </Window.Styles>
     <Design.DataContext>
-      
         <vm:MainViewModel />
     </Design.DataContext>
 <Grid RowDefinitions="*" ClipToBounds="True">
     <Border Height="20" CornerRadius="10" ></Border>
     <Grid Grid.Row="0"  RowDefinitions="Auto,Auto,*,auto" ColumnDefinitions="200,*" >
+        
       
            
-  
-       <StackPanel VerticalAlignment="Center" Grid.RowSpan="5">
-           <Button    Command="{Binding GoToHomeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"  VerticalContentAlignment="Center"     Content="Home"></Button>
-           <Button    Command="{Binding GoToQaACommand}" HorizontalAlignment="Stretch"  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"    Content="QaA"></Button>
+    
+        <StackPanel VerticalAlignment="Center" Grid.RowSpan="5" >
+           <Button Margin="10"   Command="{Binding GoToHomeCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"  VerticalContentAlignment="Center"     Content="Home"></Button>
+           <Button Margin="10"   Command="{Binding GoToQaACommand}" HorizontalAlignment="Stretch"  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"    Content="QaA"></Button>
           
        </StackPanel>
        
@@ -34,5 +34,6 @@
        <Button Grid.Row="3" Content="Settings" Command="{Binding OpenSettingDialogCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"></Button>
    </Grid>
 </Grid>
+    
 
 </Window>

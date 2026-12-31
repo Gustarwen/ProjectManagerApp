@@ -22,7 +22,7 @@
                     <Button Height="26" Width="26" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" HorizontalAlignment="Right" x:Name="Close">x</Button>
                 </Viewbox>
                 <Viewbox Grid.Row="1" >
-                    <Calendar Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    <DatePicker Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                               x:Name="DeadLineDate"
                     />
                 </Viewbox>
