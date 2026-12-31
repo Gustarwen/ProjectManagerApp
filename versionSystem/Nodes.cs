@@ -586,7 +586,9 @@
                 string computeHash = Program.ByteArrayToString(SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(args[1])));
                 List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
                     computeHash, "index")).ToList();
+                versionSystem.Program.ProjectRoot = Directory.GetCurrentDirectory();
                 Commits.CommitRecovery(commits[^1]);
+                Console.WriteLine(commits[^1]);
                 File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"),
                     computeHash);
 
@@ -612,7 +614,7 @@
                         args[1]);
                     
                     
-                    List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "nodes",
+                    List<string> commits = File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "commits",
                         computeHash, "index")).ToList();
                     Commits.CommitRecovery(commits[^1]);
                     File.WriteAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "WHERE"),

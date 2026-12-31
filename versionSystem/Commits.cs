@@ -130,10 +130,12 @@ public partial class Commits
         
         if (!File.Exists(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)))
         {
+            Console.WriteLine(Path.Combine(Program.ProjectRoot, ".PMVS", "commits", commitName)+" "+Directory.GetCurrentDirectory());
             Console.WriteLine("This commit is not exists");
             return;
         }
         string path = File.ReadAllText(Path.Combine(Program.ProjectRoot, ".PMVS", "Path"));
+        Console.WriteLine(path);
         //delete all from directory
         foreach (var directory in Directory.GetDirectories(Path.Combine(path)))
         {
@@ -180,6 +182,7 @@ public partial class Commits
         {
             Console.WriteLine("Program dont have permission to this folder");
             Console.WriteLine(Directory.GetCurrentDirectory());
+            Console.WriteLine(e);
         }
     }
 
