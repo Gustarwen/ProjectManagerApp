@@ -7,46 +7,25 @@ namespace versionSystem;
 public partial class Commits
 {
     //wh
-    public static List<string> MergeCommit(string a, string b, Func<Nodes.ConflictInfo,Task<List<string>>> TerminalApplication =null)
+    public static string MergeCommit(string a, string b, Func<Nodes.ConflictInfo,Task<List<string>>> TerminalApplication =null)
     {
-       
-        int isSameHistory = DiffFiles.IsSameHistory(a, b);
-        Console.WriteLine(isSameHistory);
-        if (isSameHistory == 1)
+        int same = DiffFiles.IsSameHistory(a, b);
+        if (same == 1) return a;
+        if (same == -1) return b;
+        string objects = Path.Combine(Program.ProjectRoot, ".PMVS", "objects");
+        string baseName = a;
+        while (baseName[0] != 'o')
         {
-            return File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a)).ToList();
-            return new();
+            baseName = File.ReadAllLines(Path.Combine(objects, baseName)).First();
         }
 
-        else if (isSameHistory == -1)
-        {
-            return File.ReadAllLines(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b)).ToList();
-        }
-        else
-        {
-            string file = a;
-            while (true)
-            {
-                if (file[0] == 'o') break;
-                file = File.ReadLines(Path.Combine(".PMVS", "objects", file)).First();
-            }
-
-            if (TerminalApplication == null) return new();
-            try
-            {
-                TerminalApplication(Nodes.ConflictResulter(Path.Combine(Program.ProjectRoot, ".PMVS", "objects", a),
-                    Path.Combine(Program.ProjectRoot, ".PMVS", "objects", b), Path.Combine(file)));
-                Console.WriteLine("merguju commity");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex);
-            }
-           
-            
-        }
-
-        return new();
+        var info =Nodes.ConflictResulter(Path.Combine(objects,a),Path.Combine(objects,b),baseName);
+            var merged = TerminalApplication(info).GetAwaiter().GetResult();
+            var bytes = Encoding.UTF8.GetBytes(string.Join("\n", merged) + "\n");
+            string name = "o" + Program.ByteArrayToString(SHA256.HashData(bytes)).ToLower();
+            File.WriteAllBytes(Path.Combine(objects, name), bytes);
+            return name;
+        
     }
     public static void RecoverCommits(string[] args)
     {
@@ -212,8 +191,8 @@ public partial class Commits
             if (files2.ContainsKey(key))
             {
                 if (files2[key] != files1[key])
-                {
-                    MergeCommit(files1[key], files2[key],  TerminalApplication);
+                {    string merged = MergeCommit(files1[key], files2[key], TerminalApplication);
+                    newCommit.Add(merged + ":" + key);
                     continue;
                 }
             }
@@ -229,6 +208,7 @@ public partial class Commits
             {
                 newCommit.Add(files2[key]);
             }
+            newCommit.Add(files2[key] + ":" + key);
         }
         
         return newCommit;
