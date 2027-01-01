@@ -79,16 +79,17 @@ public partial class NodeView : UserControl
 
             try
             {
-                ConflictResulter resulter = new(info);
+                var resulter = new ConflictResulter(info);
                 Console.WriteLine("super duper");
                 await resulter.ShowDialog(this.FindAncestorOfType<Window>());
-                newFile = resulter.File;
+                return resulter.File;
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex);
             }
-           
+
+            return new();
         });
         
         

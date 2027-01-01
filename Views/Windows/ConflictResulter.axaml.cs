@@ -192,7 +192,23 @@ public partial class ConflictResulter : Window
 
                     AddLine thisLine = new AddLine();
                     thisLine.change.Text = info.Second[line];
-                   
+
+                    int localLine = line;
+                    thisLine.Add.Click += (_, _) =>
+                    {
+                        if (thisLine.Added == true)
+                        {
+                            
+                            InsertAndRender(localLine,'+',info.Changes,info.Second[localLine],info);
+                            Render(info.Changes,info);
+                        }
+                        else
+                        {
+                            info.Changes.Remove(localLine+":+:"+info.Second[localLine]);
+                            Render(info.Changes,info);
+                        }
+                       
+                    };
                     
                     Second.Children.Add(thisLine);
                 }
